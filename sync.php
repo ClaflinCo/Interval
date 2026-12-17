@@ -2,55 +2,23 @@
 /**
  * sync.php
  *
- * Drops all database tables, recreates the full Interval schema
- * (MariaDB 12.3.4 / utf8mb4_uca1400_ai_ci), and seeds minimal testing data
- * (Admin & Employee users, default services, and sample projects with 12-month allotments).
+ * Drops every table and view in the staging database, recreates the Interval
+ * schema, and seeds fictitious test data.
  *
- * Execution:
- *   - CLI: php sync.php
- *   - Web: Requires an active Admin session AND explicit confirmation (?confirm=1 or POST).
+ * Execution: CLI only (php sync.php --yes).
+ * Refuses to run against any database other than the configured staging database.
+ * Reads STAGING_ADMIN_USER and STAGING_ADMIN_PASS from .env.
  */
 
-$isCli = (php_sapi_name() === 'cli');
-
-if (!$isCli) {
-    $bootstrapPath = file_exists(__DIR__ . '/api/bootstrap.php')
-        ? __DIR__ . '/api/bootstrap.php'
-        : __DIR__ . '/bootstrap.php';
-
-    if (file_exists($bootstrapPath)) {
-        require_once $bootstrapPath;
-    }
-
-    $isAdmin = (
-        isset($_SESSION['username']) &&
-        isset($_SESSION['role']) &&
-        $_SESSION['role'] === 'Admin'
-    );
-
-    if (!$isAdmin) {
-        http_response_code(403);
-        header('Content-Type: text/plain; charset=utf-8');
-        echo "403 Forbidden - Admin session or CLI access required.\n";
-        exit;
-    }
-
-    $confirmed = (
-        ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' ||
-        (isset($_GET['confirm']) && $_GET['confirm'] === '1')
-    );
-
-    if (!$confirmed) {
-        header('Content-Type: text/html; charset=utf-8');
-        echo '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Database Reset Confirmation</title></head><body style="font-family:sans-serif;max-width:600px;margin:40px auto;line-height:1.5;">';
-        echo '<h2>Confirm Database Reset</h2>';
-        echo '<p><strong>Warning:</strong> Running <code>sync.php</code> will <strong>DROP ALL TABLES</strong> in the configured database, recreate the schema, and seed minimal testing data.</p>';
-        echo '<form method="post"><button type="submit" style="padding:10px 16px;background:#b91c1c;color:#fff;border:none;border-radius:6px;cursor:pointer;">Drop &amp; Recreate Database</button></form>';
-        echo '</body></html>';
-        exit;
-    }
-
+if (php_sapi_name() !== 'cli') {
+    http_response_code(403);
     header('Content-Type: text/plain; charset=utf-8');
+    echo "403 Forbidden - CLI only.\n";
+    exit(1);
+}
+if (!in_array('--yes', $argv ?? [], true)) {
+    echo "Refusing to run without --yes. This DROPS EVERYTHING in the staging database.\nUsage: php sync.php --yes\n";
+    exit(1);
 }
 
 $configPath = file_exists(__DIR__ . '/api/config.php')
@@ -84,28 +52,56 @@ function exec_sql(mysqli $conn, string $sql, string $label): void {
 log_line("=== INTERVAL DATABASE SYNC (DROP & RECREATE) START ===");
 
 try {
+    // 0. Pre-flight checks
+    define('STAGING_DB_NAME', 'u370251679_staging');
+    $dbRes = $conn->query("SELECT DATABASE()");
+    if (!$dbRes) {
+        throw new RuntimeException("Failed to determine connected database: " . $conn->error);
+    }
+    $dbRow = $dbRes->fetch_row();
+    $dbRes->free();
+    $currentDb = $dbRow[0] ?? null;
+    if ($currentDb !== STAGING_DB_NAME) {
+        throw new RuntimeException("Refusing to run: connected database is not the staging database. Nothing was changed.");
+    }
+
+    $adminUser = getenv('STAGING_ADMIN_USER');
+    $adminPass = getenv('STAGING_ADMIN_PASS');
+    if ($adminUser === false || $adminUser === '' || $adminPass === false || $adminPass === '') {
+        throw new RuntimeException("STAGING_ADMIN_USER and STAGING_ADMIN_PASS must be set and non-empty in .env.");
+    }
+    if (strlen($adminUser) > 50) {
+        throw new RuntimeException("STAGING_ADMIN_USER must not exceed 50 characters.");
+    }
+    if (strlen($adminPass) < 12) {
+        throw new RuntimeException("STAGING_ADMIN_PASS must be at least 12 characters.");
+    }
+    $adminHash = password_hash($adminPass, PASSWORD_BCRYPT);
+    unset($adminPass);
+    if ($adminHash === false) {
+        throw new RuntimeException("Failed to hash STAGING_ADMIN_PASS.");
+    }
+
     exec_sql($conn, "SET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO'", 'SET SQL_MODE');
     exec_sql($conn, "SET time_zone = '+00:00'", 'SET time_zone');
     exec_sql($conn, "SET FOREIGN_KEY_CHECKS = 0", 'Disable FOREIGN_KEY_CHECKS');
 
-    // 1. Drop all tables
-    $tablesToDrop = [
-        'time_entries',
-        'project_allotments',
-        'project_change_requests',
-        'projects',
-        'services',
-        'tickets',
-        'notifications',
-        'admin_reports',
-        'account_requests',
-        'login_attempts',
-        'users',
-    ];
+    // 1. Drop all tables and views
+    $tablesRes = $conn->query("SHOW FULL TABLES");
+    if (!$tablesRes) {
+        throw new RuntimeException("Failed during [SHOW FULL TABLES]: " . $conn->error);
+    }
+    $objectsToDrop = [];
+    while ($row = $tablesRes->fetch_row()) {
+        $objectsToDrop[] = [$row[0], $row[1] ?? 'BASE TABLE'];
+    }
+    $tablesRes->free();
 
-    foreach ($tablesToDrop as $table) {
-        exec_sql($conn, "DROP TABLE IF EXISTS `$table`", "DROP TABLE $table");
-        log_line("Dropped table (if existed): $table");
+    foreach ($objectsToDrop as [$objName, $objType]) {
+        $escapedName = '`' . str_replace('`', '``', $objName) . '`';
+        $dropKeyword = (strtoupper($objType) === 'VIEW') ? 'DROP VIEW' : 'DROP TABLE';
+        exec_sql($conn, "$dropKeyword IF EXISTS $escapedName", "$dropKeyword $objName");
+        log_line("Dropped " . (strtoupper($objType) === 'VIEW' ? 'view' : 'table') . ": $objName");
     }
 
     // 2. Recreate schema
@@ -287,12 +283,7 @@ try {
     // 3. Seed minimal testing data
     $conn->begin_transaction();
 
-    // 3a. Users (Admin & Employee)
-    $users = [
-        ['admin', 'admin123', 'Admin', 'Administrator', 'admin@interval.local', 0.00, 1],
-        ['employee', 'emp123', 'Employee', 'Employee User', 'employee@interval.local', 50.00, 1],
-    ];
-
+    // 3a. Staging Admin user
     $userStmt = $conn->prepare(
         "INSERT INTO users (username, password_hash, role, display_name, email, hourly_rate, active) VALUES (?, ?, ?, ?, ?, ?, ?)"
     );
@@ -300,14 +291,16 @@ try {
         throw new RuntimeException("Prepare users insert failed: " . $conn->error);
     }
 
-    foreach ($users as [$username, $plainPass, $role, $displayName, $email, $hourlyRate, $active]) {
-        $hash = password_hash($plainPass, PASSWORD_BCRYPT);
-        $userStmt->bind_param("sssssdi", $username, $hash, $role, $displayName, $email, $hourlyRate, $active);
-        if (!$userStmt->execute()) {
-            throw new RuntimeException("Insert user [$username] failed: " . $userStmt->error);
-        }
-        log_line("Seeded user: $username (role: $role)");
+    $role = 'Admin';
+    $displayName = 'Staging Admin';
+    $email = 'test@interval.local';
+    $hourlyRate = 0.00;
+    $active = 1;
+    $userStmt->bind_param("sssssdi", $adminUser, $adminHash, $role, $displayName, $email, $hourlyRate, $active);
+    if (!$userStmt->execute()) {
+        throw new RuntimeException("Insert user [$adminUser] failed: " . $userStmt->error);
     }
+    log_line("Seeded user: $adminUser (role: $role)");
     $userStmt->close();
 
     // 3b. Default services
@@ -362,6 +355,12 @@ try {
             'completed' => 0,
         ],
     ];
+
+    foreach ($defaultProjects as &$p) {
+        $p['assigned'] = $adminUser;
+        $p['created_by'] = $adminUser;
+    }
+    unset($p);
 
     $projStmt = $conn->prepare(
         "INSERT INTO projects (name, customer, duration, allotment, assigned, start_month, created_by, services, subscription_hours, completed)
