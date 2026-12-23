@@ -295,6 +295,135 @@ tbody td{padding:10px 13px;vertical-align:middle}
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
+/* SUBSCRIPTION UI/UX ENHANCEMENTS */
+.sub-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--green-light);
+  color: var(--color-success);
+  border: 1px solid rgba(0, 169, 157, 0.25);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.sub-stat-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+.sub-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--green-light);
+  color: var(--color-success);
+  border: 1px solid rgba(0, 169, 157, 0.22);
+  line-height: 1.3;
+}
+.sub-stat-pill.is-warn {
+  background: var(--amber-light);
+  color: #9a6700;
+  border-color: rgba(255, 194, 14, 0.45);
+}
+.sub-stat-pill.is-exceeded {
+  background: rgba(198, 40, 40, 0.1);
+  color: var(--red);
+  border-color: rgba(198, 40, 40, 0.28);
+}
+.sub-service-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition-fast);
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--ink);
+  font-weight: 500;
+  text-transform: none;
+}
+.sub-service-row:hover {
+  background: var(--bg-app);
+}
+.sub-service-row.is-selected {
+  background: var(--bg-active);
+}
+.sub-hours-wrap {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.sub-hours-wrap.visible {
+  display: inline-flex;
+}
+.sub-hours-input {
+  width: 68px;
+  padding: 3px 6px;
+  font-size: 0.78rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--ink);
+  text-align: right;
+}
+.sub-hours-input:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  background: var(--bg-input-focus);
+}
+.sub-hours-unit {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sub-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+.sub-toggle-pill.active {
+  background: var(--green-light);
+  border-color: rgba(0, 169, 157, 0.4);
+  color: var(--color-success);
+}
+.sub-rem-line {
+  font-size: 0.72rem;
+  font-weight: 600;
+  margin-top: 2px;
+  color: var(--color-success);
+}
+.sub-rem-line.is-warn {
+  color: #9a6700;
+}
+.sub-rem-line.is-exceeded {
+  color: var(--red);
+}
 </style>
 </head>
 <body>
@@ -422,9 +551,9 @@ tbody td{padding:10px 13px;vertical-align:middle}
                 <label style="font-size: 0.72rem; margin-bottom: 6px; font-weight: 700; color: var(--text-secondary); display: block; text-transform: uppercase; letter-spacing: .09em;">New Service Name</label>
                 <input type="text" id="advNewService" placeholder="e.g. Cybersecurity" style="width: 100%; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 6px; background: white; color: var(--ink); font-size: 0.9rem; font-family: inherit; box-sizing: border-box;">
               </div>
-              <div style="display: flex; flex-direction: column; justify-content: flex-end; height: 38px; margin-bottom: 4px;">
-                <label style="display: flex; align-items: center; gap: 4px; font-size: 0.75rem; color: var(--text-secondary); cursor: pointer; white-space: nowrap; margin-bottom: 0;">
-                  <input type="checkbox" id="advNewServiceIsSub" style="cursor: pointer;"> Sub?
+              <div style="display: flex; flex-direction: column; justify-content: flex-end; height: 38px;">
+                <label class="sub-toggle-pill" id="advNewServiceIsSubLabel" title="Enable to track monthly recurring subscription hours separately per project" style="height: 38px; margin-bottom: 0;">
+                  <input type="checkbox" id="advNewServiceIsSub" style="cursor: pointer;" onchange="document.getElementById('advNewServiceIsSubLabel').classList.toggle('active', this.checked)"> Subscription
                 </label>
               </div>
               <button class="btn btn-navy" onclick="addServiceAdmin()" style="padding: 0 14px; font-size: 0.85rem; font-weight: 600; border-radius: 6px; cursor: pointer; height: 38px; display: flex; align-items: center; justify-content: center;">Add</button>
@@ -1263,104 +1392,86 @@ function toggleAdminSettingsPanel(){
 }
 
 function renderServicesCheckboxes() {
-  const cpContainer = document.getElementById('cpServicesContainer');
-  const apmContainer = document.getElementById('apmServicesContainer');
-  
-  if (cpContainer) {
-    cpContainer.innerHTML = '';
+  const buildServiceList = (container, prefix) => {
+    if (!container) return;
+    container.innerHTML = '';
     if (SERVICES.length === 0) {
-      cpContainer.innerHTML = '<span style="font-size:0.75rem; color:var(--text-muted); grid-column: 1/-1;">No services registered</span>';
-    } else {
-      SERVICES.forEach(s => {
-        const label = document.createElement('label');
-        label.style.cssText = 'display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.75rem; font-weight: normal; cursor: pointer; text-transform: none; color: var(--ink); padding: 2px 0;';
-        
-        const leftSpan = document.createElement('span');
-        leftSpan.style.cssText = 'display: flex; align-items: center; gap: 6px;';
-        const input = document.createElement('input');
-        input.type = 'checkbox';
-        input.name = 'cpServices';
-        input.value = s.service;
-        input.style.cursor = 'pointer';
-        leftSpan.appendChild(input);
-        leftSpan.appendChild(document.createTextNode(' ' + s.service));
-        label.appendChild(leftSpan);
-
-        if (s.is_subscription) {
-          const rightSpan = document.createElement('span');
-          rightSpan.style.cssText = 'display: inline-flex; align-items: center; gap: 4px;';
-          rightSpan.innerHTML = '<span style="color:var(--navy); font-weight:600; font-size:0.65rem;">(Sub)</span>';
-          
-          const allotInput = document.createElement('input');
-          allotInput.type = 'number';
-          allotInput.name = 'cpServicesAllotment_' + s.service.replace(/\s+/g, '_');
-          allotInput.placeholder = 'Hrs/mo';
-          allotInput.min = '0';
-          allotInput.step = '0.5';
-          allotInput.style.cssText = 'width: 60px; padding: 2px 4px; font-size: 0.7rem; border: 1px solid var(--border); border-radius: 4px; margin-left: 5px;';
-          allotInput.disabled = true;
-          
-          input.onchange = () => {
-            allotInput.disabled = !input.checked;
-            if (!input.checked) allotInput.value = '';
-          };
-          
-          rightSpan.appendChild(allotInput);
-          label.appendChild(rightSpan);
-        }
-        
-        cpContainer.appendChild(label);
-      });
+      container.innerHTML = '<span style="font-size:0.75rem; color:var(--text-muted); grid-column: 1/-1;">No services registered</span>';
+      return;
     }
-  }
-  
-  if (apmContainer) {
-    apmContainer.innerHTML = '';
-    if (SERVICES.length === 0) {
-      apmContainer.innerHTML = '<span style="font-size:0.75rem; color:var(--text-muted); grid-column: 1/-1;">No services registered</span>';
-    } else {
-      SERVICES.forEach(s => {
-        const label = document.createElement('label');
-        label.style.cssText = 'display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 0.75rem; font-weight: normal; cursor: pointer; text-transform: none; color: var(--ink); padding: 2px 0;';
-        
-        const leftSpan = document.createElement('span');
-        leftSpan.style.cssText = 'display: flex; align-items: center; gap: 6px;';
-        const input = document.createElement('input');
-        input.type = 'checkbox';
-        input.name = 'apmServices';
-        input.value = s.service;
-        input.style.cursor = 'pointer';
-        leftSpan.appendChild(input);
-        leftSpan.appendChild(document.createTextNode(' ' + s.service));
-        label.appendChild(leftSpan);
 
-        if (s.is_subscription) {
-          const rightSpan = document.createElement('span');
-          rightSpan.style.cssText = 'display: inline-flex; align-items: center; gap: 4px;';
-          rightSpan.innerHTML = '<span style="color:var(--navy); font-weight:600; font-size:0.65rem;">(Sub)</span>';
-          
-          const allotInput = document.createElement('input');
-          allotInput.type = 'number';
-          allotInput.name = 'apmServicesAllotment_' + s.service.replace(/\s+/g, '_');
-          allotInput.placeholder = 'Hrs/mo';
-          allotInput.min = '0';
-          allotInput.step = '0.5';
-          allotInput.style.cssText = 'width: 60px; padding: 2px 4px; font-size: 0.7rem; border: 1px solid var(--border); border-radius: 4px; margin-left: 5px;';
-          allotInput.disabled = true;
-          
-          input.onchange = () => {
-            allotInput.disabled = !input.checked;
-            if (!input.checked) allotInput.value = '';
-          };
-          
-          rightSpan.appendChild(allotInput);
-          label.appendChild(rightSpan);
-        }
-        
-        apmContainer.appendChild(label);
-      });
-    }
-  }
+    SERVICES.forEach(s => {
+      const label = document.createElement('label');
+      label.className = 'sub-service-row';
+
+      const leftSpan = document.createElement('span');
+      leftSpan.style.cssText = 'display: inline-flex; align-items: center; gap: 7px; min-width: 0;';
+
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.name = prefix + 'Services';
+      input.value = s.service;
+      input.style.cursor = 'pointer';
+      leftSpan.appendChild(input);
+
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = s.service;
+      leftSpan.appendChild(nameSpan);
+
+      if (s.is_subscription) {
+        const badge = document.createElement('span');
+        badge.className = 'sub-badge';
+        badge.textContent = 'Sub';
+        badge.title = 'Monthly subscription service — set a monthly hour cap when selected';
+        leftSpan.appendChild(badge);
+      }
+      label.appendChild(leftSpan);
+
+      if (s.is_subscription) {
+        const hoursWrap = document.createElement('span');
+        hoursWrap.className = 'sub-hours-wrap';
+        hoursWrap.onclick = (ev) => ev.stopPropagation();
+
+        const allotInput = document.createElement('input');
+        allotInput.type = 'number';
+        allotInput.className = 'sub-hours-input';
+        allotInput.name = prefix + 'ServicesAllotment_' + s.service.replace(/\s+/g, '_');
+        allotInput.placeholder = '0';
+        allotInput.min = '0';
+        allotInput.step = '0.5';
+        allotInput.disabled = true;
+        allotInput.title = 'Monthly subscription hours allotted for ' + s.service;
+
+        const unitSpan = document.createElement('span');
+        unitSpan.className = 'sub-hours-unit';
+        unitSpan.textContent = 'hrs/mo';
+
+        hoursWrap.appendChild(allotInput);
+        hoursWrap.appendChild(unitSpan);
+        label.appendChild(hoursWrap);
+
+        input.onchange = () => {
+          label.classList.toggle('is-selected', input.checked);
+          hoursWrap.classList.toggle('visible', input.checked);
+          allotInput.disabled = !input.checked;
+          if (!input.checked) {
+            allotInput.value = '';
+          } else {
+            allotInput.focus();
+          }
+        };
+      } else {
+        input.onchange = () => {
+          label.classList.toggle('is-selected', input.checked);
+        };
+      }
+
+      container.appendChild(label);
+    });
+  };
+
+  buildServiceList(document.getElementById('cpServicesContainer'), 'cp');
+  buildServiceList(document.getElementById('apmServicesContainer'), 'apm');
 }
 
 function renderAdminServicesList() {
@@ -1375,32 +1486,36 @@ function renderAdminServicesList() {
   
   SERVICES.forEach(s => {
     const item = document.createElement('div');
-    item.style.cssText = 'display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; padding: 6px 8px; border-bottom: 1px solid var(--border);';
+    item.style.cssText = 'display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; padding: 7px 8px; border-bottom: 1px solid var(--border); gap: 8px;';
     
     const leftDiv = document.createElement('div');
-    leftDiv.style.cssText = 'display: flex; align-items: center; gap: 10px;';
+    leftDiv.style.cssText = 'display: flex; align-items: center; gap: 10px; flex-wrap: wrap;';
 
     const nameSpan = document.createElement('span');
     nameSpan.textContent = s.service;
-    nameSpan.style.fontWeight = '500';
+    nameSpan.style.fontWeight = '600';
     nameSpan.style.color = 'var(--navy)';
     leftDiv.appendChild(nameSpan);
 
-    // Checkbox to toggle is_subscription
+    // Clear Subscription pill toggle
     const subLabel = document.createElement('label');
-    subLabel.style.cssText = 'display: flex; align-items: center; gap: 4px; font-size: 0.72rem; color: var(--text-secondary); cursor: pointer; margin-bottom: 0; font-weight: normal; text-transform: none;';
+    subLabel.className = 'sub-toggle-pill' + (s.is_subscription ? ' active' : '');
+    subLabel.title = 'When enabled, this service tracks monthly recurring subscription hours separately per project';
     const subInput = document.createElement('input');
     subInput.type = 'checkbox';
     subInput.checked = !!s.is_subscription;
     subInput.style.cursor = 'pointer';
-    subInput.onchange = () => toggleServiceSubscription(s.id, subInput.checked);
+    subInput.onchange = () => {
+      subLabel.classList.toggle('active', subInput.checked);
+      toggleServiceSubscription(s.id, subInput.checked);
+    };
     subLabel.appendChild(subInput);
-    subLabel.appendChild(document.createTextNode('Sub'));
+    subLabel.appendChild(document.createTextNode('Subscription'));
     leftDiv.appendChild(subLabel);
     
     const delBtn = document.createElement('button');
     delBtn.className = 'btn btn-danger btn-sm';
-    delBtn.style.cssText = 'padding: 2px 6px; font-size: 0.7rem; border-radius: 4px;';
+    delBtn.style.cssText = 'padding: 3px 8px; font-size: 0.72rem; border-radius: 4px;';
     delBtn.textContent = 'Remove';
     delBtn.onclick = () => deleteServiceAdmin(s.id, s.service);
     
@@ -1449,7 +1564,11 @@ async function addServiceAdmin() {
     const data = await res.json();
     if (data.success) {
       input.value = '';
-      if (isSubInput) isSubInput.checked = false;
+      if (isSubInput) {
+        isSubInput.checked = false;
+        const subLbl = document.getElementById('advNewServiceIsSubLabel');
+        if (subLbl) subLbl.classList.remove('active');
+      }
       pushNotif('success', 'Service Created', `"${val}" has been added as a service.`, null);
       await init();
       renderAdminServicesList();
@@ -1824,25 +1943,39 @@ function renderMonth(){
       }
 
       const isSingle = statsList.length === 1;
-      const rowStyle = isSingle 
-        ? 'display:flex; justify-content:space-between; align-items:center; font-size:1.5rem; font-weight:700;' 
-        : 'display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:4px; border-bottom:1px solid #f0f0f0; padding-bottom:2px';
+      const rowWrapStyle = isSingle
+        ? 'margin-bottom:4px;'
+        : 'margin-bottom:6px; border-bottom:1px solid #f0f0f0; padding-bottom:5px;';
+      const rowStyle = isSingle
+        ? 'display:flex; justify-content:space-between; align-items:baseline; font-size:1.5rem; font-weight:700;'
+        : 'display:flex; justify-content:space-between; align-items:baseline; font-size:0.86rem;';
       const cust = PROJECTS_META[pName] && PROJECTS_META[pName].customer ? ` (${PROJECTS_META[pName].customer})` : '';
       const label = `<span>${esc(pName)}${esc(cust)}</span>`;
-      
-      const allotVal = pSubAllot > 0 
-        ? `${pAllot} <span style="font-size:0.85em; color:var(--green); font-weight:bold;">(${subDetails.map(d => `${d.allotment} ${d.service}`).join(', ')})</span>` 
-        : `${pAllot}`;
-      const usedVal = pSubAllot > 0 
-        ? `${fmtH(pUsed)} <span style="font-size:0.85em; color:var(--green); font-weight:bold;">(${subDetails.map(d => `${fmtH(d.used)} ${d.service}`).join(', ')})</span>` 
-        : `${fmtH(pUsed)}`;
-      const remVal = pSubAllot > 0 
-        ? `${fmtH(pRem)} <span style="font-size:0.85em; color:var(--green); font-weight:bold;">(${subDetails.map(d => `${fmtH(d.remaining)} ${d.service}`).join(', ')})</span>` 
-        : `${fmtH(pRem)}`;
 
-      allotHtml += `<div style="${rowStyle}">${label}<span>${allotVal}</span></div>`;
-      usedHtml += `<div style="${rowStyle}">${label}<span>${usedVal}</span></div>`;
-      remHtml += `<div style="${rowStyle}">${label}<span class="${pRem < 0 ? 'exceeded' : (pRem < 5 ? 'warn' : '')}">${remVal}</span></div>`;
+      const buildSubPills = (mode) => {
+        if (pSubAllot <= 0 || subDetails.length === 0) return '';
+        const pills = subDetails.map(d => {
+          let cls = 'sub-stat-pill';
+          let valText = '';
+          if (mode === 'allot') {
+            valText = `${fmtH(d.allotment)} hrs`;
+          } else if (mode === 'used') {
+            valText = `${fmtH(d.used)} / ${fmtH(d.allotment)} hrs`;
+            if (d.remaining < 0) cls += ' is-exceeded';
+            else if (d.allotment > 0 && d.remaining <= Math.max(2, d.allotment * 0.2)) cls += ' is-warn';
+          } else {
+            valText = `${fmtH(d.remaining)} left`;
+            if (d.remaining < 0) cls += ' is-exceeded';
+            else if (d.allotment > 0 && d.remaining <= Math.max(2, d.allotment * 0.2)) cls += ' is-warn';
+          }
+          return `<span class="${cls}" title="${esc(d.service)} monthly subscription">${esc(d.service)}: ${valText}</span>`;
+        }).join('');
+        return `<div class="sub-stat-list">${pills}</div>`;
+      };
+
+      allotHtml += `<div style="${rowWrapStyle}"><div style="${rowStyle}">${label}<span>${pAllot}</span></div>${buildSubPills('allot')}</div>`;
+      usedHtml += `<div style="${rowWrapStyle}"><div style="${rowStyle}">${label}<span>${fmtH(pUsed)}</span></div>${buildSubPills('used')}</div>`;
+      remHtml += `<div style="${rowWrapStyle}"><div style="${rowStyle}">${label}<span class="${pRem < 0 ? 'exceeded' : (pRem < 5 ? 'warn' : '')}">${fmtH(pRem)}</span></div>${buildSubPills('rem')}</div>`;
     });
   }
 
@@ -1912,8 +2045,8 @@ function renderMonth(){
     let subRem = null;
     if (subProjectBalances[e.project] && subProjectBalances[e.project][entryService] !== undefined) {
       if (sortDir === 'desc') {
-        subProjectBalances[e.project][entryService] += h;
         subRem = subProjectBalances[e.project][entryService];
+        subProjectBalances[e.project][entryService] += h;
       } else {
         subProjectBalances[e.project][entryService] -= h;
         subRem = subProjectBalances[e.project][entryService];
@@ -1935,7 +2068,7 @@ function renderMonth(){
       return sObj && !!sObj.is_subscription;
     });
     if (hasSubService) {
-      tdServices.innerHTML = `${esc(e.services || '')} <span style="color:var(--green); font-weight:700; font-size:0.8em; padding: 2px 4px; background: var(--green-light); border-radius: 4px; margin-left: 4px;">${esc(entryService)}</span>`;
+      tdServices.innerHTML = `${esc(e.services || '')} <span class="sub-badge" title="Counts toward monthly subscription hours" style="margin-left: 4px;">Sub</span>`;
     } else {
       tdServices.textContent = e.services || '—';
     }
@@ -1990,8 +2123,8 @@ function renderMonth(){
     let hoursHtml = fmtH(h);
     if (subRem !== null) {
       tdTotalHours.style.color = 'var(--green)';
-      tdTotalHours.style.fontWeight = 'bold';
-      hoursHtml = `${fmtH(h)} <span style="font-size:0.85em; font-weight:bold;">(${esc(entryService)})</span>`;
+      tdTotalHours.style.fontWeight = '700';
+      hoursHtml = `${fmtH(h)}<div style="font-size:0.65rem; font-weight:600; color:var(--color-success); text-transform:uppercase; letter-spacing:0.04em;">Sub</div>`;
     }
     
     if (over !== null) {
@@ -2009,7 +2142,8 @@ function renderMonth(){
     const tdRem = document.createElement('td');
     tdRem.className = 'td-rem' + (rem < 0 ? ' exceeded' : (rem < 5 ? ' warn' : ''));
     if (subRem !== null) {
-      tdRem.innerHTML = `${fmtH(rem)} <div style="font-size:0.75rem; color:var(--green); font-weight:bold;">(${fmtH(subRem)} ${esc(entryService)})</div>`;
+      const subStateClass = subRem < 0 ? ' is-exceeded' : (subRem < 2 ? ' is-warn' : '');
+      tdRem.innerHTML = `${fmtH(rem)}<div class="sub-rem-line${subStateClass}" title="${esc(entryService)} subscription hours remaining this month">${esc(entryService)}: ${fmtH(subRem)} left</div>`;
     } else {
       tdRem.textContent = fmtH(rem);
     }
@@ -2318,10 +2452,37 @@ function onProjectSelectChange() {
     servicesList = SERVICES.map(s => s.service).filter(s => s && s.trim().length > 0);
   }
   
+  // Build subscription remaining lookup for the selected project in the current month
+  const subCaps = {};
+  if (pName && PROJECTS_META[pName] && PROJECTS_META[pName].subscription_hours) {
+    PROJECTS_META[pName].subscription_hours.split(',').forEach(part => {
+      const subparts = part.trim().split('_');
+      if (subparts.length >= 2) {
+        const hrs = parseFloat(subparts.pop());
+        const svc = subparts.join('_');
+        if (!isNaN(hrs)) subCaps[svc] = hrs;
+      }
+    });
+  }
+  const monthEntries = (state[currentMonth] && state[currentMonth].entries) ? state[currentMonth].entries : [];
+
   servicesList.forEach(s => {
     const opt = document.createElement('option');
     opt.value = s;
-    opt.textContent = s;
+    const sObj = (typeof SERVICES !== 'undefined' && SERVICES) ? SERVICES.find(x => x.service === s) : null;
+    if (sObj && sObj.is_subscription) {
+      if (pName && subCaps[s] !== undefined) {
+        const used = monthEntries
+          .filter(e => e.project === pName && (e.services || '').split(',').map(x => x.trim()).includes(s))
+          .reduce((sum, e) => sum + calcHours(e), 0);
+        const left = subCaps[s] - used;
+        opt.textContent = `${s} — Subscription (${fmtH(left)} / ${fmtH(subCaps[s])} hrs left)`;
+      } else {
+        opt.textContent = `${s} — Subscription`;
+      }
+    } else {
+      opt.textContent = s;
+    }
     fService.appendChild(opt);
   });
   
@@ -3091,11 +3252,15 @@ function selectAdminProject(p) {
     const isChecked = servicesList.includes(cb.value);
     cb.checked = isChecked;
     cb.disabled = isCompleted;
+    const row = cb.closest('.sub-service-row');
+    if (row) row.classList.toggle('is-selected', isChecked);
     
     const allotInput = document.getElementsByName('apmServicesAllotment_' + cb.value.replace(/\s+/g, '_'))[0];
     if (allotInput) {
       allotInput.disabled = isCompleted || !isChecked;
       allotInput.value = isChecked ? (serviceAllotmentsMap[cb.value] !== undefined ? serviceAllotmentsMap[cb.value] : '') : '';
+      const wrap = allotInput.closest('.sub-hours-wrap');
+      if (wrap) wrap.classList.toggle('visible', isChecked);
     }
   });
   
@@ -3236,7 +3401,18 @@ function openCreateProjectModal(){
   document.getElementById('cpDuration').value = '1';
   document.getElementById('cpAllotment').value = '30';
   document.getElementById('cpAssigned').value = '';
-  document.querySelectorAll('input[name="cpServices"]').forEach(cb => cb.checked = false);
+  document.querySelectorAll('input[name="cpServices"]').forEach(cb => {
+    cb.checked = false;
+    const row = cb.closest('.sub-service-row');
+    if (row) row.classList.remove('is-selected');
+    const allotInput = document.getElementsByName('cpServicesAllotment_' + cb.value.replace(/\s+/g, '_'))[0];
+    if (allotInput) {
+      allotInput.value = '';
+      allotInput.disabled = true;
+      const wrap = allotInput.closest('.sub-hours-wrap');
+      if (wrap) wrap.classList.remove('visible');
+    }
+  });
 }
 function closeCreateProjectModal(){
   document.getElementById('createProjectModal').classList.remove('open');
