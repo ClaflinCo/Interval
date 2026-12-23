@@ -1,3 +1,9 @@
+<?php
+require_once __DIR__ . '/shared/sso_guard.php';
+$ssoUser = sso_require_page_access();
+$portalBaseUrl = sso_portal_url();
+$portalHomeUrl = $portalBaseUrl . '/';
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -94,7 +100,7 @@ body{font-family: 'Open Sans', 'Segoe UI', sans-serif;background:var(--bg);color
 .login-card.landing .btn-login{padding:16px 24px;font-size:1.05rem}
 .login-hint{text-align:center;color:var(--ink2);font-size:.85rem;margin-top:18px}
 /* APP */
-#app{display:none}
+#app{display:block}
 /* HEADER */
 header{background:var(--navy);padding:0 36px;display:flex;align-items:center;justify-content:space-between;height:72px;box-shadow:0 2px 12px rgba(0,0,0,.2);position:sticky;top:0;z-index:50}
 .header-brand{display:flex;align-items:center;gap:14px}
@@ -293,79 +299,6 @@ tbody td{padding:10px 13px;vertical-align:middle}
 </head>
 <body>
 
-<!-- LOGIN -->
-<div id="loginPage">
-  <div class="login-card landing">
-    <div class="login-logos" style="border-bottom: none; padding-bottom: 0; margin-bottom: 20px;">
-      <img class="logo-claflin" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjM3IDIwIDk1MCA5NTAiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPg0KICA8IS0tIENsb2NrIE91dGVyIFJpbmcgLS0+DQogIDxjaXJjbGUgY3g9IjUxMiIgY3k9IjIwMCIgcj0iMTUwIiBmaWxsPSIjMDUyOTRCIiAvPg0KICANCiAgPCEtLSBDbG9jayBGYWNlIC0tPg0KICA8Y2lyY2xlIGN4PSI1MTIiIGN5PSIyMDAiIHI9IjEyMCIgZmlsbD0iI0ZGRkZGRiIgLz4NCiAgDQogIDwhLS0gQ2xvY2sgVGlja3MgLS0+DQogIDxnIHN0cm9rZT0iIzA1Mjk0QiIgc3Ryb2tlLXdpZHRoPSIxMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj4NCiAgICA8bGluZSB4MT0iNTEyIiB5MT0iODgiIHgyPSI1MTIiIHkyPSIxMDgiIC8+DQogICAgPGxpbmUgeDE9IjUxMiIgeTE9Ijg4IiB4Mj0iNTEyIiB5Mj0iMTA4IiB0cmFuc2Zvcm09InJvdGF0ZSgzMCwgNTEyLCAyMDApIiAvPg0KICAgIDxsaW5lIHgxPSI1MTIiIHkxPSI4OCIgeDI9IjUxMiIgeTI9IjEwOCIgdHJhbnNmb3JtPSJyb3RhdGUoNjAsIDUxMiwgMjAwKSIgLz4NCiAgICA8bGluZSB4MT0iNTEyIiB5MT0iODgiIHgyPSI1MTIiIHkyPSIxMDgiIHRyYW5zZm9ybT0icm90YXRlKDkwLCA1MTIsIDIwMCkiIC8+DQogICAgPGxpbmUgeDE9IjUxMiIgeTE9Ijg4IiB4Mj0iNTEyIiB5Mj0iMTA4IiB0cmFuc2Zvcm09InJvdGF0ZSgxMjAsIDUxMiwgMjAwKSIgLz4NCiAgICA8bGluZSB4MT0iNTEyIiB5MT0iODgiIHgyPSI1MTIiIHkyPSIxMDgiIHRyYW5zZm9ybT0icm90YXRlKDE1MCwgNTEyLCAyMDApIiAvPg0KICAgIDxsaW5lIHgxPSI1MTIiIHkxPSI4OCIgeDI9IjUxMiIgeTI9IjEwOCIgdHJhbnNmb3JtPSJyb3RhdGUoMTgwLCA1MTIsIDIwMCkiIC8+DQogICAgPGxpbmUgeDE9IjUxMiIgeTE9Ijg4IiB4Mj0iNTEyIiB5Mj0iMTA4IiB0cmFuc2Zvcm09InJvdGF0ZSgyMTAsIDUxMiwgMjAwKSIgLz4NCiAgICA8bGluZSB4MT0iNTEyIiB5MT0iODgiIHgyPSI1MTIiIHkyPSIxMDgiIHRyYW5zZm9ybT0icm90YXRlKDI0MCwgNTEyLCAyMDApIiAvPg0KICAgIDxsaW5lIHgxPSI1MTIiIHkxPSI4OCIgeDI9IjUxMiIgeTI9IjEwOCIgdHJhbnNmb3JtPSJyb3RhdGUoMjcwLCA1MTIsIDIwMCkiIC8+DQogICAgPGxpbmUgeDE9IjUxMiIgeTE9Ijg4IiB4Mj0iNTEyIiB5Mj0iMTA4IiB0cmFuc2Zvcm09InJvdGF0ZSgzMDAsIDUxMiwgMjAwKSIgLz4NCiAgICA8bGluZSB4MT0iNTEyIiB5MT0iODgiIHgyPSI1MTIiIHkyPSIxMDgiIHRyYW5zZm9ybT0icm90YXRlKDMzMCwgNTEyLCAyMDApIiAvPg0KICA8L2c+DQogIA0KICA8IS0tIENsb2NrIEhhbmRzIC0tPg0KICA8IS0tIEhvdXIgaGFuZCBwb2ludGluZyB0byAxMCBvJ2Nsb2NrIC0tPg0KICA8bGluZSB4MT0iNTEyIiB5MT0iMjAwIiB4Mj0iNTEyIiB5Mj0iMTM1IiBzdHJva2U9IiMwNTI5NEIiIHN0cm9rZS13aWR0aD0iMTYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoLTYwLCA1MTIsIDIwMCkiIC8+DQogIDwhLS0gTWludXRlIGhhbmQgcG9pbnRpbmcgdG8gMiBvJ2Nsb2NrIC0tPg0KICA8bGluZSB4MT0iNTEyIiB5MT0iMjAwIiB4Mj0iNTEyIiB5Mj0iMTEwIiBzdHJva2U9IiMwNTI5NEIiIHN0cm9rZS13aWR0aD0iMTIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgdHJhbnNmb3JtPSJyb3RhdGUoNjAsIDUxMiwgMjAwKSIgLz4NCiAgDQogIDwhLS0gQ2VudGVyIENhcCAtLT4NCiAgPGNpcmNsZSBjeD0iNTEyIiBjeT0iMjAwIiByPSIxNSIgZmlsbD0iIzA1Mjk0QiIgLz4NCiAgDQogIDwhLS0gU2xhYiBTZXJpZiAnaScgQm9keSAtLT4NCiAgPCEtLSBTdGVtIC0tPg0KICA8cmVjdCB4PSI0MDIiIHk9IjQxMCIgd2lkdGg9IjIyMCIgaGVpZ2h0PSI0NjAiIGZpbGw9IiMwNTI5NEIiIC8+DQogIDwhLS0gVG9wIExlZnQgU2VyaWYgRmxhZyAtLT4NCiAgPHJlY3QgeD0iMjgyIiB5PSI0MTAiIHdpZHRoPSIxMjAiIGhlaWdodD0iNzAiIGZpbGw9IiMwNTI5NEIiIC8+DQogIDwhLS0gQm90dG9tIFNlcmlmIEJhc2UgLS0+DQogIDxyZWN0IHg9IjIzMiIgeT0iODcwIiB3aWR0aD0iNTYwIiBoZWlnaHQ9IjcwIiBmaWxsPSIjMDUyOTRCIiAvPg0KPC9zdmc+DQo=" alt="Interval" style="height: 100px; width: auto; border-radius: var(--radius-md); object-fit: contain;">
-    </div>
-    <h1 class="login-title">Interval</h1>
-    <p class="login-sub">Sign in to access the portal</p>
-    
-    <!-- 1. Landing View -->
-    <div id="loginLandingView">
-      <button class="btn-login" onclick="showLoginView()" style="margin-bottom: 14px; width: 100%;">Login</button>
-      <button class="btn-login btn-outline" style="background: white; border: 1.5px solid var(--navy); color: var(--navy); width: 100%;" onclick="showSignupView()">Sign Up</button>
-    </div>
-
-    <!-- 2. Login Form View -->
-    <div id="loginFormView" style="display: none;">
-      <div class="fg-login">
-        <label>Username</label>
-        <input type="text" id="loginUser" placeholder="Enter your username" maxlength="15" autocomplete="username">
-      </div>
-      <div class="fg-login" style="position: relative;">
-        <label>Password</label>
-        <input type="password" id="loginPass" placeholder="Enter your password" maxlength="45" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" style="padding-right: 46px;">
-        <button type="button" onclick="togglePasswordVisibility('loginPass', this)" style="position: absolute; right: 10px; bottom: 10px; background: none; border: none; cursor: pointer; color: var(--text-secondary); padding: 4px; display: flex; align-items: center; justify-content: center;" title="Toggle Password Visibility"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
-      </div>
-      <div class="login-err" id="loginErr">Invalid username or password. Please try again.</div>
-      <button class="btn-login" onclick="doLogin()">Sign In</button>
-      <div id="loginSpinnerContainer" class="login-loading-container">
-        <div class="login-spinner"></div>
-      </div>
-      <a href="javascript:void(0)" onclick="showLandingView()" style="display: block; text-align: center; margin-top: 18px; color: var(--navy); font-size: 0.85rem; text-decoration: none; font-weight: 600;">Back to Home</a>
-    </div>
-
-    <!-- 3. Sign Up Form View -->
-    <div id="signupFormView" style="display: none;">
-      <div class="fg-login">
-        <label>Work Email</label>
-        <input type="email" id="signupEmail" placeholder="Enter your work email" maxlength="100" autocomplete="email">
-      </div>
-      <div class="fg-login">
-        <label>Username (First Initial Last Name)</label>
-        <input type="text" id="signupUser" placeholder="e.g. jsmith" maxlength="15" autocomplete="username">
-      </div>
-      <div class="fg-login" style="position: relative;">
-        <label>Password</label>
-        <input type="password" id="signupPass" placeholder="Create a password" maxlength="45" autocomplete="new-password" style="padding-right: 46px;">
-        <button type="button" onclick="togglePasswordVisibility('signupPass', this)" style="position: absolute; right: 10px; bottom: 10px; background: none; border: none; cursor: pointer; color: var(--text-secondary); padding: 4px; display: flex; align-items: center; justify-content: center;" title="Toggle Password Visibility"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
-      </div>
-      <div class="fg-login" style="position: relative;">
-        <label>Confirm Password</label>
-        <input type="password" id="signupPassConfirm" placeholder="Confirm your password" maxlength="45" autocomplete="new-password" onkeydown="if(event.key==='Enter')doSignup()" style="padding-right: 46px;">
-        <button type="button" onclick="togglePasswordVisibility('signupPassConfirm', this)" style="position: absolute; right: 10px; bottom: 10px; background: none; border: none; cursor: pointer; color: var(--text-secondary); padding: 4px; display: flex; align-items: center; justify-content: center;" title="Toggle Password Visibility"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
-      </div>
-      <div class="login-err" id="signupErr"></div>
-      <button class="btn-login" id="btnSignupSubmit" onclick="doSignup()">Submit Request</button>
-      <div id="signupSpinnerContainer" class="login-loading-container">
-        <div class="login-spinner"></div>
-      </div>
-      <a href="javascript:void(0)" onclick="showLandingView()" style="display: block; text-align: center; margin-top: 18px; color: var(--navy); font-size: 0.85rem; text-decoration: none; font-weight: 600;">Back to Home</a>
-    </div>
-
-    <!-- 4. Sign Up Success View -->
-    <div id="signupSuccessView" style="display: none; text-align: center;">
-      <p style="font-size: 1.1rem; color: var(--navy); margin-bottom: 24px; line-height: 1.6; font-weight: 600;">
-        Thank you for signing up.<br>An admin will review your account.
-      </p>
-      <button class="btn-login" onclick="showLandingView()" style="width: 100%;">Back to Home</button>
-    </div>
-
-  </div>
-</div>
-
 <!-- MAIN APP -->
 <div id="app">
   <header>
@@ -378,7 +311,8 @@ tbody td{padding:10px 13px;vertical-align:middle}
         <div class="header-subtitle">By Claflin A.L.M</div>
       </div>
     </div><div class="header-right">
-      <div class="user-badge"><div class="user-dot"></div><span id="userLabel">—</span></div>
+      <div class="user-badge"><div class="user-dot"></div><span id="userLabel"><?= htmlspecialchars($ssoUser['display'] ?? '—', ENT_QUOTES, 'UTF-8') ?></span></div>
+      <a class="btn btn-ghost btn-sm" href="<?= htmlspecialchars($portalHomeUrl, ENT_QUOTES, 'UTF-8') ?>" style="text-decoration:none;" title="Return to Claflin Portal">Portal</a>
       <button class="btn btn-ghost btn-sm" id="refreshBtn" onclick="init()" title="Refresh data from server"><svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: inline-block; vertical-align: middle; margin-right: 4px;"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>Refresh</button>
       <button class="btn btn-ghost btn-sm" onclick="openExportModal()"><svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: inline-block; vertical-align: middle; margin-right: 4px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>Export</button>
       <button class="bell-btn" onclick="toggleNotifPanel()" title="Notifications"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: inline-block; vertical-align: middle;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg><span class="bell-count" id="bellCount">0</span></button>
@@ -436,7 +370,6 @@ tbody td{padding:10px 13px;vertical-align:middle}
 
   <!-- ADMIN SETTINGS PANEL -->
   <aside class="settings-panel" id="adminSettingsPanel">
-    <!-- Main Settings View -->
     <div id="adminSettingsMainView" style="display: flex; flex-direction: column; height: 100%; width: 100%;">
       <div class="notif-panel-header" style="background:#f0f4f8; border-bottom:1.5px solid var(--border); display: flex; align-items: center; justify-content: space-between;">
         <span class="notif-panel-title" style="font-weight:700; color:var(--navy);">Admin Settings</span>
@@ -445,187 +378,35 @@ tbody td{padding:10px 13px;vertical-align:middle}
         </div>
       </div>
       <div class="notif-list" style="padding:22px 16px; overflow-y:auto; flex: 1;">
-        <button class="btn btn-navy" style="width: 100%; margin-bottom: 24px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; padding: 10px 14px; border-radius: 8px; font-size: 0.85rem;" onclick="showAdvancedSettingsView()">
-          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle;"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-          Advanced Settings
-        </button>
-      <!-- Lockout Management Section (hidden if there are no lockouts) -->
-      <div id="lockoutManagerSection" style="display:none;">
-        <h3 style="font-size:0.9rem; color:var(--navy); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:12px; font-weight:700;">
-          Active Account Lockouts
-        </h3>
-        <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:15px;">
-          The following users or IP addresses have been locked out due to 5 or more failed login attempts. Reset their counters to unlock their access.
-        </p>
-        <div class="table-wrap" style="border:1px solid var(--border); border-radius:var(--radius-md); overflow:hidden;">
-          <table style="width:100%; border-collapse:collapse;">
-            <thead>
-              <tr style="background:#f8f9fa;">
-                <th style="padding:10px 6px; text-align:left; font-size:0.7rem; letter-spacing:0.03em;">User</th>
-                <th style="padding:10px 6px; text-align:left; font-size:0.7rem; letter-spacing:0.03em;">IP Address</th>
-                <th style="padding:10px 6px; text-align:center; font-size:0.7rem; letter-spacing:0.03em;">Attempts</th>
-                <th style="padding:10px 6px; text-align:left; font-size:0.7rem; letter-spacing:0.03em;">Last Attempt</th>
-                <th style="padding:10px 6px; text-align:right; font-size:0.7rem; letter-spacing:0.03em;">Action</th>
-              </tr>
-            </thead>
-            <tbody id="lockoutTableBody">
-              <!-- Dynamic Rows -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <!-- Placeholder when no lockouts -->
-      <div id="noLockoutsPlaceholder" style="padding:32px 20px;text-align:center;color:var(--ink2);font-size:.85rem;display:none;">
-        No active account lockouts.
-      </div>
-
-      <!-- Change Request Management Section -->
-      <div id="changeRequestManagerSection" style="margin-top:25px; border-top:1.5px solid var(--border); padding-top:20px; display:none;">
-        <h3 style="font-size:0.9rem; color:var(--navy); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:12px; font-weight:700;">
-          Supervisor Change Requests
-        </h3>
-        <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:15px;">
-          The following project change requests have been submitted by supervisors. You can mark them as Resolved or Denied.
-        </p>
-        <div class="table-wrap" style="border:1px solid var(--border); border-radius:var(--radius-md); overflow:hidden;">
-          <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
-            <thead>
-              <tr style="background:#f8f9fa;">
-                <th style="padding:10px 6px; text-align:left; font-size:0.7rem; letter-spacing:0.03em; width:19%;">Project</th>
-                <th style="padding:10px 6px; text-align:center; font-size:0.7rem; letter-spacing:0.03em; width:19%;">Supervisor</th>
-                <th style="padding:10px 6px; text-align:center; font-size:0.7rem; letter-spacing:0.03em; width:16%;">Type</th>
-                <th style="padding:10px 6px; text-align:center; font-size:0.7rem; letter-spacing:0.03em; width:19%;">Details</th>
-                <th style="padding:10px 6px; text-align:center; font-size:0.7rem; letter-spacing:0.03em; width:27%;">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="changeRequestTableBody">
-              <!-- Dynamic Rows -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <!-- Placeholder when no change requests -->
-      <div id="noChangeRequestsPlaceholder" style="padding:32px 20px;text-align:center;color:var(--ink2);font-size:.85rem;display:none;">
-        No pending change requests.
-      </div>
-
-      <!-- Admin Reports Section -->
-      <div id="adminReportManagerSection" style="margin-top:25px; border-top:1.5px solid var(--border); padding-top:20px; display:none;">
-        <h3 style="font-size:0.9rem; color:var(--navy); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:12px; font-weight:700;">
-          Admin Reports
-        </h3>
-        <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:15px;">
-          The following help requests or reports have been submitted by users. You can mark them as Resolved.
-        </p>
-        <div class="table-wrap" style="border:1px solid var(--border); border-radius:var(--radius-md); overflow:hidden;">
-          <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
-            <thead>
-              <tr style="background:#f8f9fa;">
-                <th style="padding:10px 6px; text-align:left; font-size:0.7rem; letter-spacing:0.03em; width:22%;">User</th>
-                <th style="padding:10px 6px; text-align:center; font-size:0.7rem; letter-spacing:0.03em; width:25%;">Date/Time</th>
-                <th style="padding:10px 6px; text-align:left; font-size:0.7rem; letter-spacing:0.03em; width:35%;">Details</th>
-                <th style="padding:10px 6px; text-align:center; font-size:0.7rem; letter-spacing:0.03em; width:18%;">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="adminReportTableBody">
-              <!-- Dynamic Rows -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <!-- Placeholder when no admin reports -->
-      <div id="noAdminReportsPlaceholder" style="padding:32px 20px;text-align:center;color:var(--ink2);font-size:.85rem;display:none;">
-        No pending help reports.
-      </div>
-
-      <!-- Signup Request Management Section -->
-      <div id="signupRequestManagerSection" style="margin-top:25px; border-top:1.5px solid var(--border); padding-top:20px; display:none;">
-        <h3 style="font-size:0.9rem; color:var(--navy); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:12px; font-weight:700;">
-          Pending Sign Up Requests
-        </h3>
-        <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:15px;">
-          The following users have requested registration. Approving them will create their account.
-        </p>
-        <div class="table-wrap" style="border:1px solid var(--border); border-radius:var(--radius-md); overflow:hidden;">
-          <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
-            <thead>
-              <tr style="background:#f8f9fa;">
-                <th style="padding:10px 6px; text-align:left; font-size:0.7rem; letter-spacing:0.03em; width:30%;">Email</th>
-                <th style="padding:10px 6px; text-align:center; font-size:0.7rem; letter-spacing:0.03em; width:25%;">Username</th>
-                <th style="padding:10px 6px; text-align:center; font-size:0.7rem; letter-spacing:0.03em; width:20%;">IP / Time</th>
-                <th style="padding:10px 6px; text-align:center; font-size:0.7rem; letter-spacing:0.03em; width:25%;">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="signupRequestTableBody">
-              <!-- Dynamic Rows -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <!-- Placeholder when no signup requests -->
-      <div id="noSignupRequestsPlaceholder" style="padding:32px 20px;text-align:center;color:var(--ink2);font-size:.85rem;display:none;">
-        No pending sign up requests.
-      </div>
-    </div>
-    </div>
-
-    <!-- Advanced Settings View -->
-    <div id="adminSettingsAdvancedView" style="display: none; flex-direction: column; height: 100%; width: 100%;">
-      <div class="notif-panel-header" style="background:#f0f4f8; border-bottom:1.5px solid var(--border); display: flex; align-items: center; justify-content: space-between;">
-        <button class="btn btn-ghost btn-sm" onclick="showMainSettingsView()" style="padding: 4px 8px; font-size: 0.8rem; display: flex; align-items: center; gap: 4px; color: var(--navy); font-weight: 600; background: none; border: none; cursor: pointer;">
-          ← Back
-        </button>
-        <span class="notif-panel-title" style="font-weight:700; color:var(--navy);">Advanced Settings</span>
-        <div class="notif-panel-actions">
-          <button class="close-notif-btn" onclick="toggleAdminSettingsPanel()">✕</button>
-        </div>
-      </div>
-      <div class="notif-list" style="padding:22px 16px; overflow-y:auto; flex: 1;">
-        <!-- Change User Role Feature Section -->
-        <div>
+        <!-- Help Reports Section -->
+        <div id="adminReportManagerSection" style="display:none;">
           <h3 style="font-size:0.9rem; color:var(--navy); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:12px; font-weight:700;">
-            Change User Role
+            Help Reports
           </h3>
-          <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:16px;">
-            Select a user to view their current role, then choose a new role to assign to their account.
+          <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:15px;">
+            The following help requests or reports have been submitted by users. You can mark them as Resolved.
           </p>
-          
-          <div style="background:#f8f9fa; border: 1.5px solid var(--border); border-radius: var(--radius-md); padding: 16px; margin-bottom: 20px;">
-            <div class="fg-login" style="margin-bottom: 14px;">
-              <label style="font-size: 0.72rem; margin-bottom: 6px; font-weight: 700; color: var(--text-secondary); display: block; text-transform: uppercase; letter-spacing: .09em;">Select User</label>
-              <select id="advUserSelect" onchange="onAdvUserChange()" style="width: 100%; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 6px; background: white; color: var(--ink); font-size: 0.9rem; font-family: inherit;">
-                <option value="">Choose a user...</option>
-              </select>
-            </div>
-            
-            <div style="margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem;">
-              <span style="color: var(--text-secondary); font-weight: 600;">Current Role:</span>
-              <span id="advUserCurrentRole" style="font-weight: 700; color: var(--navy);">—</span>
-            </div>
-            
-            <div class="fg-login" style="margin-bottom: 16px;">
-              <label style="font-size: 0.72rem; margin-bottom: 6px; font-weight: 700; color: var(--text-secondary); display: block; text-transform: uppercase; letter-spacing: .09em;">New Role</label>
-              <select id="advRoleSelect" style="width: 100%; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 6px; background: white; color: var(--ink); font-size: 0.9rem; font-family: inherit;">
-                <option value="">Choose new role...</option>
-                <option value="Admin">Admin</option>
-                <option value="C-Suite">C-Suite</option>
-                <option value="Supervisor">Supervisor</option>
-                <option value="Employee">Employee</option>
-                <option value="Viewer">Viewer</option>
-              </select>
-            </div>
-            
-            <div id="advUserRoleErr" style="color: var(--color-error); font-size: 0.8rem; margin-bottom: 12px; display: none; text-align: center;"></div>
-            
-            <button class="btn btn-navy" id="btnUpdateUserRole" onclick="updateUserRole()" style="width: 100%; padding: 10px; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 6px; cursor: pointer;">
-              Update Role
-            </button>
-            <div id="advUserRoleSpinnerContainer" class="login-loading-container" style="display: none; justify-content: center; margin-top: 10px;">
-              <div class="login-spinner" style="width: 20px; height: 20px; border-width: 2.5px;"></div>
-            </div>
+          <div class="table-wrap" style="border:1px solid var(--border); border-radius:var(--radius-md); overflow:hidden;">
+            <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+              <thead>
+                <tr style="background:#f8f9fa;">
+                  <th style="padding:10px 6px; text-align:left; font-size:0.7rem; letter-spacing:0.03em; width:22%;">User</th>
+                  <th style="padding:10px 6px; text-align:center; font-size:0.7rem; letter-spacing:0.03em; width:25%;">Date/Time</th>
+                  <th style="padding:10px 6px; text-align:left; font-size:0.7rem; letter-spacing:0.03em; width:35%;">Details</th>
+                  <th style="padding:10px 6px; text-align:center; font-size:0.7rem; letter-spacing:0.03em; width:18%;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminReportTableBody">
+                <!-- Dynamic Rows -->
+              </tbody>
+            </table>
           </div>
         </div>
-        
+        <!-- Placeholder when no help reports -->
+        <div id="noAdminReportsPlaceholder" style="padding:24px 20px;text-align:center;color:var(--ink2);font-size:.85rem;display:none;">
+          No pending help reports.
+        </div>
+
         <!-- Manage Offered Services Section -->
         <div style="border-top: 1.5px solid var(--border); padding-top: 20px; margin-top: 20px;">
           <h3 style="font-size:0.9rem; color:var(--navy); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:12px; font-weight:700;">
@@ -655,7 +436,6 @@ tbody td{padding:10px 13px;vertical-align:middle}
             </div>
           </div>
         </div>
-
       </div>
     </div>
   </aside>
@@ -1096,29 +876,37 @@ tbody td{padding:10px 13px;vertical-align:middle}
   </div>
 </div>
 
-<!-- Signup Approval Modal -->
-<div class="modal-overlay" id="signupApprovalModal" style="z-index: 310;">
-  <div class="modal" style="max-width: 400px; position: relative;">
-    <h2 style="color: var(--navy); margin-bottom: 6px;">Approve Sign Up</h2>
-    <p id="signupApprovalMessage" style="color: var(--text-secondary); font-size: 0.88rem; line-height: 1.5; margin-bottom: 16px;"></p>
-    <div style="margin-bottom: 18px;">
-      <label for="signupRoleSelect" style="font-size: 0.82rem; font-weight: 600; color: var(--navy); display: block; margin-bottom: 6px;">Assign Role</label>
-      <select id="signupRoleSelect" class="form-input" style="width: 100%; font-size: 0.88rem; padding: 8px 10px;">
-        <option value="Viewer">Viewer</option>
-        <option value="Employee">Employee</option>
-        <option value="Supervisor">Supervisor</option>
-        <option value="C-Suite">C-Suite</option>
-        <option value="Admin">Admin</option>
-      </select>
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-outline" id="signupApprovalCancelBtn">Cancel</button>
-      <button class="btn btn-navy" id="signupApprovalConfirmBtn">Approve</button>
-    </div>
-  </div>
-</div>
-
 <script>
+// ═══════════════════════════════════════════════════
+//  PORTAL SSO CONFIG & FETCH GUARD
+// ═══════════════════════════════════════════════════
+const PORTAL_URL = <?= json_encode($portalBaseUrl, JSON_UNESCAPED_SLASHES) ?>;
+
+function redirectToPortalLogin(explicitUrl) {
+  window.location.href = explicitUrl || (PORTAL_URL + '/login/?return=' + encodeURIComponent(window.location.href));
+}
+
+(function installSsoFetchInterceptor() {
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = async function(input, init) {
+    const res = await nativeFetch(input, init);
+    const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+    if (urlStr.includes('api/') && !urlStr.includes('api/logout.php')) {
+      if (res.status === 401) {
+        redirectToPortalLogin();
+      } else if (res.status === 403) {
+        try {
+          const body = await res.clone().json();
+          if (body && body.code === 'NO_ACCESS') {
+            window.location.reload();
+          }
+        } catch (e) {}
+      }
+    }
+    return res;
+  };
+})();
+
 // ═══════════════════════════════════════════════════
 //  STATE
 // ═══════════════════════════════════════════════════
@@ -1134,7 +922,7 @@ function getESTDate() {
 
 let currentMonth=MONTHS[getESTDate().getMonth()],currentUser=null,state={},notifications=[],pending=[],
     deleteTarget=null,editingId=null,isHoursOverride=false,notifPanelOpen=false,adminSettingsPanelOpen=false,exportType='xlsx',
-    expandedNotifId=null,loadedAdminUsers=[];
+    expandedNotifId=null;
 
 // ═══════════════════════════════════════════════════
 //  HELPERS
@@ -1250,272 +1038,37 @@ function getActiveProjectsForMonth(m) {
 }
 
 // ═══════════════════════════════════════════════════
-//  AUTH
+//  AUTH (CLAFLIN PORTAL SSO)
 // ═══════════════════════════════════════════════════
-function showLandingView() {
-  document.getElementById('loginLandingView').style.display = 'block';
-  document.getElementById('loginFormView').style.display = 'none';
-  document.getElementById('signupFormView').style.display = 'none';
-  document.getElementById('signupSuccessView').style.display = 'none';
-  document.querySelector('.login-card').classList.add('landing');
-  
-  document.querySelector('.login-title').textContent = 'Interval';
-  document.querySelector('.login-sub').textContent = 'Sign in to access the portal';
-}
-
-function showLoginView() {
-  document.getElementById('loginLandingView').style.display = 'none';
-  document.getElementById('loginFormView').style.display = 'block';
-  document.getElementById('signupFormView').style.display = 'none';
-  document.getElementById('signupSuccessView').style.display = 'none';
-  document.querySelector('.login-card').classList.remove('landing');
-  
-  document.getElementById('loginUser').value = '';
-  document.getElementById('loginPass').value = '';
-  document.getElementById('loginErr').style.display = 'none';
-  document.getElementById('loginUser').disabled = false;
-  document.getElementById('loginPass').disabled = false;
-  resetPasswordVisibility('loginPass');
-  
-  const btn = document.querySelector('#loginFormView .btn-login');
-  if (btn) btn.style.display = 'block';
-  document.getElementById('loginSpinnerContainer').style.display = 'none';
-  
-  document.querySelector('.login-title').textContent = 'Sign In';
-  document.querySelector('.login-sub').textContent = 'Enter your credentials below';
-}
-
-function showSignupView() {
-  document.getElementById('loginLandingView').style.display = 'none';
-  document.getElementById('loginFormView').style.display = 'none';
-  document.getElementById('signupFormView').style.display = 'block';
-  document.getElementById('signupSuccessView').style.display = 'none';
-  document.querySelector('.login-card').classList.remove('landing');
-  
-  document.getElementById('signupEmail').value = '';
-  document.getElementById('signupUser').value = '';
-  document.getElementById('signupPass').value = '';
-  document.getElementById('signupPassConfirm').value = '';
-  document.getElementById('signupErr').style.display = 'none';
-  document.getElementById('signupEmail').disabled = false;
-  document.getElementById('signupUser').disabled = false;
-  document.getElementById('signupPass').disabled = false;
-  document.getElementById('signupPassConfirm').disabled = false;
-  resetPasswordVisibility('signupPass');
-  resetPasswordVisibility('signupPassConfirm');
-  
-  document.getElementById('btnSignupSubmit').style.display = 'block';
-  document.getElementById('signupSpinnerContainer').style.display = 'none';
-  
-  document.querySelector('.login-title').textContent = 'Sign Up';
-  document.querySelector('.login-sub').textContent = 'Create your account request';
-}
-
-function showSignupSuccessView() {
-  document.getElementById('loginLandingView').style.display = 'none';
-  document.getElementById('loginFormView').style.display = 'none';
-  document.getElementById('signupFormView').style.display = 'none';
-  document.getElementById('signupSuccessView').style.display = 'block';
-  document.querySelector('.login-card').classList.remove('landing');
-  
-  document.querySelector('.login-title').textContent = 'Request Sent';
-  document.querySelector('.login-sub').textContent = 'Account pending review';
-}
-
-function togglePasswordVisibility(inputId, toggleBtn) {
-  const input = document.getElementById(inputId);
-  if (!input) return;
-  const eyeSvg = `<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
-  const eyeOffSvg = `<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
-  
-  if (input.type === 'password') {
-    input.type = 'text';
-    toggleBtn.innerHTML = eyeOffSvg;
-  } else {
-    input.type = 'password';
-    toggleBtn.innerHTML = eyeSvg;
-  }
-}
-
-function resetPasswordVisibility(inputId) {
-  const input = document.getElementById(inputId);
-  if (!input) return;
-  input.type = 'password';
-  const parent = input.parentElement;
-  if (parent) {
-    const btn = parent.querySelector('button');
-    if (btn) {
-      btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
-    }
-  }
-}
-
-async function doSignup() {
-  const email = document.getElementById('signupEmail').value.trim();
-  const username = document.getElementById('signupUser').value.trim();
-  const password = document.getElementById('signupPass').value;
-  const passwordConfirm = document.getElementById('signupPassConfirm').value;
-  const err = document.getElementById('signupErr');
-  const btn = document.getElementById('btnSignupSubmit');
-  const spinnerContainer = document.getElementById('signupSpinnerContainer');
-
-  if (!email || !username || !password || !passwordConfirm) {
-    err.textContent = 'Please fill out all fields';
-    err.style.display = 'block';
-    return;
-  }
-
-  if (!email.includes('@')) {
-    err.textContent = 'Please enter a valid work email';
-    err.style.display = 'block';
-    return;
-  }
-
-  if (password !== passwordConfirm) {
-    err.textContent = 'Passwords do not match';
-    err.style.display = 'block';
-    return;
-  }
-
-  if (username.length < 3) {
-    err.textContent = 'Username must be at least 3 characters long';
-    err.style.display = 'block';
-    return;
-  }
-
-  err.style.display = 'none';
-  document.getElementById('signupEmail').disabled = true;
-  document.getElementById('signupUser').disabled = true;
-  document.getElementById('signupPass').disabled = true;
-  document.getElementById('signupPassConfirm').disabled = true;
-  btn.style.display = 'none';
-  spinnerContainer.style.display = 'flex';
-
-  try {
-    const res = await fetch('api/signup.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, username, password, passwordConfirm })
-    });
-    const data = await res.json();
-    if (data.success) {
-      showSignupSuccessView();
-    } else {
-      err.textContent = data.message || 'Signup request failed';
-      err.style.display = 'block';
-      document.getElementById('signupEmail').disabled = false;
-      document.getElementById('signupUser').disabled = false;
-      document.getElementById('signupPass').disabled = false;
-      document.getElementById('signupPassConfirm').disabled = false;
-      btn.style.display = 'block';
-      spinnerContainer.style.display = 'none';
-    }
-  } catch (e) {
-    err.textContent = 'Connection error';
-    err.style.display = 'block';
-    document.getElementById('signupEmail').disabled = false;
-    document.getElementById('signupUser').disabled = false;
-    document.getElementById('signupPass').disabled = false;
-    document.getElementById('signupPassConfirm').disabled = false;
-    btn.style.display = 'block';
-    spinnerContainer.style.display = 'none';
-  }
-}
-
-async function doLogin(){
-  const u=document.getElementById('loginUser').value.trim();
-  const p=document.getElementById('loginPass').value;
-  const err=document.getElementById('loginErr');
-  const btn=document.querySelector('#loginFormView .btn-login');
-  const spinnerContainer = document.getElementById('loginSpinnerContainer');
-  
-  if (!u || !p) {
-    err.textContent = 'Please enter both username and password';
-    err.style.display = 'block';
-    return;
-  }
-
-  btn.style.display = 'none';
-  spinnerContainer.style.display = 'flex';
-  err.style.display = 'none';
-  
-  document.getElementById('loginUser').disabled = true;
-  document.getElementById('loginPass').disabled = true;
-
-  try {
-    const res = await fetch('api/login.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: u, password: p })
-    });
-    const data = await res.json();
-    if(data.success) {
-      currentUser = data.user;
-      err.style.display='none';
-      document.getElementById('loginPage').style.display='none';
-      document.getElementById('app').style.display='block';
-      document.getElementById('userLabel').textContent=currentUser.display;
-      const isPrivileged = currentUser.role === 'Admin' || currentUser.role === 'Supervisor' || currentUser.role === 'C-Suite';
-      document.getElementById('editAllotBtn').style.display = isPrivileged ? '' : 'none';
-      const isViewer = currentUser.role === 'Viewer' || currentUser.role === 'viewer';
-      document.getElementById('toggleAddBtn').style.display = isViewer ? 'none' : '';
-      const isAdmin = currentUser.role === 'Admin';
-      document.getElementById('adminSettingsBtn').style.display = isAdmin ? 'inline-block' : 'none';
-      document.getElementById('helpBtn').style.display = isAdmin ? 'none' : 'inline-block';
-      await init();
-    } else {
-      err.textContent = data.message || 'Invalid credentials';
-      err.style.display='block';
-      btn.style.display = 'block';
-      spinnerContainer.style.display = 'none';
-      document.getElementById('loginUser').disabled = false;
-      document.getElementById('loginPass').disabled = false;
-    }
-  } catch (e) {
-    err.textContent = 'Connection error';
-    err.style.display='block';
-    btn.style.display = 'block';
-    spinnerContainer.style.display = 'none';
-    document.getElementById('loginUser').disabled = false;
-    document.getElementById('loginPass').disabled = false;
-  }
-}
-
 async function doLogout(){
-  try { await fetch('api/logout.php'); } catch(e) {}
-  currentUser=null;
-  document.getElementById('app').style.display='none';
-  document.getElementById('loginPage').style.display='flex';
-  showLandingView();
-  if(notifPanelOpen)toggleNotifPanel();
-  if(adminSettingsPanelOpen) {
-    adminSettingsPanelOpen = false;
-    document.getElementById('adminSettingsPanel').classList.remove('open');
-  }
-  const btn = document.getElementById('adminSettingsBtn');
-  if (btn) btn.style.display = 'none';
-  const helpBtn = document.getElementById('helpBtn');
-  if (helpBtn) helpBtn.style.display = 'none';
-
-  
-  // Close and clear the entry form if open
-  const form=document.getElementById('addForm');
-  if (form && form.classList.contains('open')) {
-    toggleAddForm();
-  } else {
-    clearForm();
-  }
+  let redirectUrl = PORTAL_URL + '/login/';
+  try {
+    const res = await fetch('api/logout.php', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+    const data = await res.json();
+    if (data && data.redirect) {
+      redirectUrl = data.redirect;
+    }
+  } catch (e) {}
+  currentUser = null;
+  window.location.href = redirectUrl;
 }
 
 async function checkSession() {
   try {
-    const res = await fetch('api/check_session.php');
+    const res = await fetch('api/check_session.php?_=' + Date.now(), { cache: 'no-store' });
+    if (res.status === 401) {
+      redirectToPortalLogin();
+      return;
+    }
     const data = await res.json();
-    if (data.success) {
+    if (res.status === 403 && data && data.code === 'NO_ACCESS') {
+      window.location.reload();
+      return;
+    }
+    if (data.success && data.user) {
       currentUser = data.user;
-      document.getElementById('loginPage').style.display='none';
-      document.getElementById('app').style.display='block';
-      document.getElementById('userLabel').textContent=currentUser.display;
+      document.getElementById('app').style.display = 'block';
+      document.getElementById('userLabel').textContent = currentUser.display;
       const isPrivileged = currentUser.role === 'Admin' || currentUser.role === 'Supervisor' || currentUser.role === 'C-Suite';
       document.getElementById('editAllotBtn').style.display = isPrivileged ? '' : 'none';
       const isViewer = currentUser.role === 'Viewer' || currentUser.role === 'viewer';
@@ -1524,6 +1077,8 @@ async function checkSession() {
       document.getElementById('adminSettingsBtn').style.display = isAdmin ? 'inline-block' : 'none';
       document.getElementById('helpBtn').style.display = isAdmin ? 'none' : 'inline-block';
       await init();
+    } else {
+      redirectToPortalLogin(data && data.redirect ? data.redirect : null);
     }
   } catch (e) {
     console.error('Session check failed:', e);
@@ -1701,44 +1256,9 @@ function toggleAdminSettingsPanel(){
     notifPanelOpen = false;
     document.getElementById('notifPanel').classList.remove('open');
   }
-  if (!adminSettingsPanelOpen) {
-    showMainSettingsView();
-  }
-}
-
-function showMainSettingsView() {
-  document.getElementById('adminSettingsAdvancedView').style.display = 'none';
-  document.getElementById('adminSettingsMainView').style.display = 'flex';
-}
-
-async function showAdvancedSettingsView() {
-  document.getElementById('adminSettingsMainView').style.display = 'none';
-  document.getElementById('adminSettingsAdvancedView').style.display = 'flex';
-  
-  // Reset fields
-  document.getElementById('advUserSelect').innerHTML = '<option value="">Choose a user...</option>';
-  document.getElementById('advUserCurrentRole').textContent = '—';
-  document.getElementById('advUserRoleErr').style.display = 'none';
-  onAdvUserChange();
-  renderAdminServicesList();
-  
-  try {
-    const res = await fetch('api/admin_users.php');
-    const d = await res.json();
-    if (d.success) {
-      loadedAdminUsers = d.users || [];
-      const select = document.getElementById('advUserSelect');
-      loadedAdminUsers.forEach(u => {
-        const opt = document.createElement('option');
-        opt.value = u.id;
-        opt.textContent = `${u.username} (${u.display_name || u.username})`;
-        select.appendChild(opt);
-      });
-    } else {
-      await showAlert("Failed to load users: " + (d.message || "Unknown error"), "Error", "error");
-    }
-  } catch (e) {
-    await showAlert("Network error while loading users.", "Error", "error");
+  if (adminSettingsPanelOpen) {
+    renderAdminServicesList();
+    loadLockouts();
   }
 }
 
@@ -1964,118 +1484,6 @@ async function deleteServiceAdmin(id, serviceName) {
   }
 }
 
-function onAdvUserChange() {
-  const userId = parseInt(document.getElementById('advUserSelect').value, 10);
-  const currentRoleSpan = document.getElementById('advUserCurrentRole');
-  const roleSelect = document.getElementById('advRoleSelect');
-  
-  // Clear role options and rebuild
-  roleSelect.innerHTML = '<option value="">Choose new role...</option>';
-  const allRoles = ['Admin', 'C-Suite', 'Supervisor', 'Employee', 'Viewer'];
-  
-  if (!userId) {
-    currentRoleSpan.textContent = '—';
-    allRoles.forEach(r => {
-      const opt = document.createElement('option');
-      opt.value = r;
-      opt.textContent = r;
-      roleSelect.appendChild(opt);
-    });
-    return;
-  }
-  
-  const user = loadedAdminUsers.find(u => u.id === userId);
-  if (user) {
-    const currentRole = user.role || '—';
-    currentRoleSpan.textContent = currentRole;
-    allRoles.forEach(r => {
-      if (r !== currentRole) {
-        const opt = document.createElement('option');
-        opt.value = r;
-        opt.textContent = r;
-        roleSelect.appendChild(opt);
-      }
-    });
-  } else {
-    currentRoleSpan.textContent = '—';
-    allRoles.forEach(r => {
-      const opt = document.createElement('option');
-      opt.value = r;
-      opt.textContent = r;
-      roleSelect.appendChild(opt);
-    });
-  }
-}
-
-async function updateUserRole() {
-  const userId = parseInt(document.getElementById('advUserSelect').value, 10);
-  const newRole = document.getElementById('advRoleSelect').value;
-  const errDiv = document.getElementById('advUserRoleErr');
-  const btn = document.getElementById('btnUpdateUserRole');
-  const spinner = document.getElementById('advUserRoleSpinnerContainer');
-  
-  errDiv.style.display = 'none';
-  
-  if (!userId) {
-    errDiv.textContent = "Please select a user.";
-    errDiv.style.display = 'block';
-    return;
-  }
-  
-  if (!newRole) {
-    errDiv.textContent = "Please choose a new role.";
-    errDiv.style.display = 'block';
-    return;
-  }
-  
-  const user = loadedAdminUsers.find(u => u.id === userId);
-  if (user && user.role === newRole) {
-    errDiv.textContent = `User already has the role of ${newRole}.`;
-    errDiv.style.display = 'block';
-    return;
-  }
-  
-  if (currentUser && userId === currentUser.id) {
-    errDiv.textContent = "You cannot change your own role.";
-    errDiv.style.display = 'block';
-    return;
-  }
-  
-  // Disable fields and show loading
-  document.getElementById('advUserSelect').disabled = true;
-  document.getElementById('advRoleSelect').disabled = true;
-  btn.style.display = 'none';
-  spinner.style.display = 'flex';
-  
-  try {
-    const res = await fetch('api/admin_users.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ user_id: userId, role: newRole })
-    });
-    const d = await res.json();
-    if (d.success) {
-      pushNotif('success', 'Role Updated', `Role for "${user.username}" updated to "${newRole}".`, null);
-      
-      // Update local cache
-      if (user) user.role = newRole;
-      onAdvUserChange();
-      
-      await showAlert(`Successfully updated role for ${user.username} to ${newRole}.`, "Success", "success");
-    } else {
-      errDiv.textContent = d.message || "Failed to update role.";
-      errDiv.style.display = 'block';
-    }
-  } catch (e) {
-    errDiv.textContent = "Network error occurred.";
-    errDiv.style.display = 'block';
-  } finally {
-    document.getElementById('advUserSelect').disabled = false;
-    document.getElementById('advRoleSelect').disabled = false;
-    btn.style.display = 'block';
-    spinner.style.display = 'none';
-  }
-}
 async function pushNotif(type,title,msg,month){
   const tempId = 'temp_' + Math.random().toString(36).substr(2, 9);
   const time = now();
@@ -3966,192 +3374,28 @@ async function loadLockouts() {
     return;
   }
   if (btn) btn.style.display = 'inline-block';
-  try {
-    const [lockoutRes, requestRes, reportRes, signupRes] = await Promise.all([
-      fetch('api/admin_lockouts.php?_=' + Date.now(), { cache: 'no-store' }),
-      fetch('api/admin_change_requests.php?_=' + Date.now(), { cache: 'no-store' }),
-      fetch('api/admin_reports.php?_=' + Date.now(), { cache: 'no-store' }),
-      fetch('api/admin_signups.php?_=' + Date.now(), { cache: 'no-store' })
-    ]);
-    const [lockoutData, requestData, reportData, signupData] = await Promise.all([
-      lockoutRes.json(),
-      requestRes.json(),
-      reportRes.json(),
-      signupRes.json()
-    ]);
-    
-    let totalLockouts = 0;
-    let totalPendingRequests = 0;
-    let totalPendingReports = 0;
-    let totalPendingSignups = 0;
+  renderAdminServicesList();
 
-    
-    // 1. Render Lockouts
-    if (lockoutData.success) {
-      const lockouts = lockoutData.lockouts || [];
-      totalLockouts = lockouts.length;
-      
-      const section = document.getElementById('lockoutManagerSection');
-      const placeholder = document.getElementById('noLockoutsPlaceholder');
-      const tbody = document.getElementById('lockoutTableBody');
-      
-      if (totalLockouts > 0) {
-        tbody.innerHTML = '';
-        lockouts.forEach(l => {
-          const tr = document.createElement('tr');
-          
-          const tdUser = document.createElement('td');
-          tdUser.style.padding = '10px 6px';
-          tdUser.style.fontWeight = '600';
-          tdUser.textContent = l.username || '—';
-          tr.appendChild(tdUser);
-          
-          const tdIP = document.createElement('td');
-          tdIP.style.padding = '10px 6px';
-          tdIP.style.fontWeight = '600';
-          tdIP.textContent = l.ip_address || '—';
-          tr.appendChild(tdIP);
-          
-          const tdCount = document.createElement('td');
-          tdCount.style.padding = '10px 6px';
-          tdCount.style.textAlign = 'center';
-          tdCount.textContent = l.count || 0;
-          tr.appendChild(tdCount);
-          
-          const tdTime = document.createElement('td');
-          tdTime.style.padding = '10px 6px';
-          tdTime.style.fontSize = '0.75rem';
-          tdTime.textContent = l.last_attempt || '—';
-          tr.appendChild(tdTime);
-          
-          const tdAction = document.createElement('td');
-          tdAction.style.padding = '10px 6px';
-          tdAction.style.textAlign = 'right';
-          const btnUnlock = document.createElement('button');
-          btnUnlock.className = 'btn btn-navy btn-sm';
-          btnUnlock.textContent = 'Unlock';
-          btnUnlock.addEventListener('click', () => resetLockout('username', l.username));
-          tdAction.appendChild(btnUnlock);
-          tr.appendChild(tdAction);
-          
-          tbody.appendChild(tr);
-        });
-        if (section) section.style.display = 'block';
-        if (placeholder) placeholder.style.display = 'none';
-      } else {
-        if (section) section.style.display = 'none';
-        if (placeholder) placeholder.style.display = 'block';
-      }
-    }
-    
-    // 2. Render Change Requests
-    if (requestData.success) {
-      const allRequests = requestData.requests || [];
-      totalPendingRequests = allRequests.filter(r => r.status === 'Pending').length;
-      const pendingRequests = allRequests.filter(r => r.status === 'Pending');
-      
-      const reqSection = document.getElementById('changeRequestManagerSection');
-      const reqPlaceholder = document.getElementById('noChangeRequestsPlaceholder');
-      const reqTbody = document.getElementById('changeRequestTableBody');
-      
-      if (pendingRequests.length > 0) {
-        reqTbody.innerHTML = '';
-        pendingRequests.forEach(r => {
-          const tr = document.createElement('tr');
-          
-          const tdProj = document.createElement('td');
-          tdProj.style.padding = '10px 6px';
-          tdProj.style.textAlign = 'left';
-          tdProj.style.fontWeight = '600';
-          tdProj.style.whiteSpace = 'normal';
-          tdProj.style.overflowWrap = 'break-word';
-          tdProj.style.wordBreak = 'normal';
-          tdProj.textContent = r.project || '—';
-          tr.appendChild(tdProj);
-          
-          const tdSup = document.createElement('td');
-          tdSup.style.padding = '10px 6px';
-          tdSup.style.textAlign = 'center';
-          tdSup.style.whiteSpace = 'normal';
-          tdSup.style.overflowWrap = 'break-word';
-          tdSup.style.wordBreak = 'normal';
-          tdSup.textContent = r.supervisor || '—';
-          tr.appendChild(tdSup);
-          
-          const tdType = document.createElement('td');
-          tdType.style.padding = '10px 6px';
-          tdType.style.textAlign = 'center';
-          tdType.style.fontSize = '0.75rem';
-          tdType.style.whiteSpace = 'normal';
-          tdType.textContent = r.request_type || '—';
-          tr.appendChild(tdType);
-          
-          const tdDetails = document.createElement('td');
-          tdDetails.style.padding = '10px 6px';
-          tdDetails.style.textAlign = 'center';
-          tdDetails.style.fontSize = '0.75rem';
-          tdDetails.style.whiteSpace = 'normal';
-          tdDetails.style.overflowWrap = 'break-word';
-          tdDetails.style.wordBreak = 'normal';
-          tdDetails.textContent = r.details || '—';
-          tdDetails.title = r.details || '';
-          tr.appendChild(tdDetails);
-          
-          const tdActions = document.createElement('td');
-          tdActions.style.padding = '10px 6px';
-          tdActions.style.textAlign = 'center';
-          tdActions.style.whiteSpace = 'nowrap';
-          
-          if (r.status === 'Pending') {
-            const btnResolve = document.createElement('button');
-            btnResolve.className = 'btn btn-navy btn-sm';
-            btnResolve.textContent = 'Resolve';
-            btnResolve.style.padding = '3px 8px';
-            btnResolve.style.fontSize = '0.72rem';
-            btnResolve.style.marginRight = '4px';
-            btnResolve.addEventListener('click', () => resolveChangeRequest(r.id, 'Resolved'));
-            
-            const btnDeny = document.createElement('button');
-            btnDeny.className = 'btn btn-outline btn-sm';
-            btnDeny.textContent = 'Deny';
-            btnDeny.style.padding = '3px 8px';
-            btnDeny.style.fontSize = '0.72rem';
-            btnDeny.addEventListener('click', () => resolveChangeRequest(r.id, 'Denied'));
-            
-            tdActions.appendChild(btnResolve);
-            tdActions.appendChild(btnDeny);
-          } else {
-            tdActions.textContent = r.status || '—';
-            tdActions.style.color = 'var(--ink2)';
-            tdActions.style.fontSize = '0.75rem';
-          }
-          tr.appendChild(tdActions);
-          
-          reqTbody.appendChild(tr);
-        });
-        if (reqSection) reqSection.style.display = 'block';
-        if (reqPlaceholder) reqPlaceholder.style.display = 'none';
-      } else {
-        if (reqSection) reqSection.style.display = 'none';
-        if (reqPlaceholder) reqPlaceholder.style.display = 'block';
-      }
-    }
-    
-    // 3. Render Admin Reports
+  try {
+    const reportRes = await fetch('api/admin_reports.php?_=' + Date.now(), { cache: 'no-store' });
+    const reportData = await reportRes.json();
+
+    let totalPendingReports = 0;
+
     if (reportData.success) {
       const allReports = reportData.reports || [];
-      totalPendingReports = allReports.filter(r => r.status === 'Pending').length;
       const pendingReports = allReports.filter(r => r.status === 'Pending');
-      
+      totalPendingReports = pendingReports.length;
+
       const repSection = document.getElementById('adminReportManagerSection');
       const repPlaceholder = document.getElementById('noAdminReportsPlaceholder');
       const repTbody = document.getElementById('adminReportTableBody');
-      
+
       if (pendingReports.length > 0) {
         repTbody.innerHTML = '';
         pendingReports.forEach(r => {
           const tr = document.createElement('tr');
-          
+
           const tdUser = document.createElement('td');
           tdUser.style.padding = '10px 6px';
           tdUser.style.textAlign = 'left';
@@ -4161,7 +3405,7 @@ async function loadLockouts() {
           tdUser.style.wordBreak = 'normal';
           tdUser.textContent = r.username || '—';
           tr.appendChild(tdUser);
-          
+
           const tdTime = document.createElement('td');
           tdTime.style.padding = '10px 6px';
           tdTime.style.textAlign = 'center';
@@ -4169,7 +3413,7 @@ async function loadLockouts() {
           tdTime.style.whiteSpace = 'normal';
           tdTime.textContent = r.created_at || '—';
           tr.appendChild(tdTime);
-          
+
           const tdDetails = document.createElement('td');
           tdDetails.style.padding = '10px 6px';
           tdDetails.style.textAlign = 'left';
@@ -4180,28 +3424,22 @@ async function loadLockouts() {
           tdDetails.textContent = r.details || '—';
           tdDetails.title = r.details || '';
           tr.appendChild(tdDetails);
-          
+
           const tdActions = document.createElement('td');
           tdActions.style.padding = '10px 6px';
           tdActions.style.textAlign = 'center';
           tdActions.style.whiteSpace = 'nowrap';
-          
-          if (r.status === 'Pending') {
-            const btnResolve = document.createElement('button');
-            btnResolve.className = 'btn btn-navy btn-sm';
-            btnResolve.textContent = 'Resolve';
-            btnResolve.style.padding = '3px 8px';
-            btnResolve.style.fontSize = '0.72rem';
-            btnResolve.addEventListener('click', () => resolveHelpReport(r.id));
-            
-            tdActions.appendChild(btnResolve);
-          } else {
-            tdActions.textContent = r.status || '—';
-            tdActions.style.color = 'var(--ink2)';
-            tdActions.style.fontSize = '0.75rem';
-          }
+
+          const btnResolve = document.createElement('button');
+          btnResolve.className = 'btn btn-navy btn-sm';
+          btnResolve.textContent = 'Resolve';
+          btnResolve.style.padding = '3px 8px';
+          btnResolve.style.fontSize = '0.72rem';
+          btnResolve.addEventListener('click', () => resolveHelpReport(r.id));
+
+          tdActions.appendChild(btnResolve);
           tr.appendChild(tdActions);
-          
+
           repTbody.appendChild(tr);
         });
         if (repSection) repSection.style.display = 'block';
@@ -4212,172 +3450,13 @@ async function loadLockouts() {
       }
     }
 
-    // 4. Render Signup Requests
-    if (signupData.success) {
-      const allSignups = signupData.signups || [];
-      const pendingSignups = allSignups.filter(s => s.status === 'Pending');
-      totalPendingSignups = pendingSignups.length;
-      
-      const signSection = document.getElementById('signupRequestManagerSection');
-      const signPlaceholder = document.getElementById('noSignupRequestsPlaceholder');
-      const signTbody = document.getElementById('signupRequestTableBody');
-      
-      if (pendingSignups.length > 0) {
-        signTbody.innerHTML = '';
-        pendingSignups.forEach(s => {
-          const tr = document.createElement('tr');
-          
-          const tdEmail = document.createElement('td');
-          tdEmail.style.padding = '10px 6px';
-          tdEmail.style.textAlign = 'left';
-          tdEmail.style.fontWeight = '600';
-          tdEmail.style.whiteSpace = 'normal';
-          tdEmail.style.overflowWrap = 'break-word';
-          tdEmail.style.wordBreak = 'normal';
-          tdEmail.textContent = s.email || '—';
-          tr.appendChild(tdEmail);
-          
-          const tdUser = document.createElement('td');
-          tdUser.style.padding = '10px 6px';
-          tdUser.style.textAlign = 'center';
-          tdUser.style.whiteSpace = 'normal';
-          tdUser.style.overflowWrap = 'break-word';
-          tdUser.style.wordBreak = 'normal';
-          tdUser.textContent = s.username || '—';
-          tr.appendChild(tdUser);
-          
-          const tdMeta = document.createElement('td');
-          tdMeta.style.padding = '10px 6px';
-          tdMeta.style.textAlign = 'center';
-          tdMeta.style.fontSize = '0.75rem';
-          tdMeta.style.whiteSpace = 'normal';
-          tdMeta.innerHTML = `<span style="font-weight:600;">${s.ip_address}</span><br><span style="color:var(--text-secondary);font-size:0.7rem;">${s.created_at}</span>`;
-          tr.appendChild(tdMeta);
-          
-          const tdActions = document.createElement('td');
-          tdActions.style.padding = '10px 6px';
-          tdActions.style.textAlign = 'center';
-          tdActions.style.whiteSpace = 'nowrap';
-          
-          const btnApprove = document.createElement('button');
-          btnApprove.className = 'btn btn-navy btn-sm';
-          btnApprove.textContent = 'Approve';
-          btnApprove.style.padding = '3px 8px';
-          btnApprove.style.fontSize = '0.72rem';
-          btnApprove.style.marginRight = '4px';
-          btnApprove.addEventListener('click', () => resolveSignupRequest(s.id, 'approve'));
-          
-          const btnReject = document.createElement('button');
-          btnReject.className = 'btn btn-outline btn-sm';
-          btnReject.textContent = 'Reject';
-          btnReject.style.padding = '3px 8px';
-          btnReject.style.fontSize = '0.72rem';
-          btnReject.addEventListener('click', () => resolveSignupRequest(s.id, 'reject'));
-          
-          tdActions.appendChild(btnApprove);
-          tdActions.appendChild(btnReject);
-          tr.appendChild(tdActions);
-          
-          signTbody.appendChild(tr);
-        });
-        if (signSection) signSection.style.display = 'block';
-        if (signPlaceholder) signPlaceholder.style.display = 'none';
-      } else {
-        if (signSection) signSection.style.display = 'none';
-        if (signPlaceholder) signPlaceholder.style.display = 'block';
-      }
-    }
-
-    // Update Badge Count
-    const totalAlerts = totalLockouts + totalPendingRequests + totalPendingReports + totalPendingSignups;
+    // Update Settings gear badge count (pending Help Reports only)
     if (lc) {
-      lc.textContent = totalAlerts;
-      lc.style.display = totalAlerts > 0 ? 'inline-block' : 'none';
+      lc.textContent = totalPendingReports;
+      lc.style.display = totalPendingReports > 0 ? 'inline-block' : 'none';
     }
-    
   } catch (err) {
     console.error('Failed to load settings data:', err);
-  }
-}
-
-function showSignupApprovalModal(signupId) {
-  return new Promise((resolve) => {
-    const modal = document.getElementById('signupApprovalModal');
-    const msgEl = document.getElementById('signupApprovalMessage');
-    const roleSelect = document.getElementById('signupRoleSelect');
-    const okBtn = document.getElementById('signupApprovalConfirmBtn');
-    const cancelBtn = document.getElementById('signupApprovalCancelBtn');
-
-    msgEl.textContent = 'Are you sure you want to approve this sign up request? Select the role to assign to the new user.';
-    roleSelect.value = 'Viewer';
-    modal.classList.add('open');
-
-    okBtn.onclick = () => {
-      modal.classList.remove('open');
-      resolve(roleSelect.value);
-    };
-
-    cancelBtn.onclick = () => {
-      modal.classList.remove('open');
-      resolve(null);
-    };
-  });
-}
-
-async function resolveSignupRequest(id, action) {
-  let selectedRole = null;
-
-  if (action === 'approve') {
-    selectedRole = await showSignupApprovalModal(id);
-    if (!selectedRole) return;
-  } else {
-    const confirmed = await showConfirm('Are you sure you want to reject this sign up request?', 'Reject Sign Up');
-    if (!confirmed) return;
-  }
-
-  try {
-    const payload = { id, action };
-    if (selectedRole) payload.role = selectedRole;
-
-    const res = await fetch('api/admin_signups.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const d = await res.json();
-    if (d.success) {
-      const label = action === 'approve' ? `approved as ${selectedRole}` : 'rejected';
-      pushNotif('info', 'Sign Up Request Resolved', `Account request has been ${label}.`, null);
-      await loadLockouts();
-    } else {
-      await showAlert("Error: " + (d.message || "Unknown error"), "Action Error", "error");
-    }
-  } catch (err) {
-    await showAlert("Network error while resolving sign up request.", "Connection Error", "error");
-  }
-}
-
-
-async function resolveChangeRequest(id, status) {
-  const confirmed = await showConfirm(`Are you sure you want to mark this request as ${status === 'Resolved' ? 'Resolved' : 'Denied'}?`, `${status} Request`);
-  if (!confirmed) return;
-  
-  try {
-    const res = await fetch('api/admin_change_requests.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, status })
-    });
-    const d = await res.json();
-    if (d.success) {
-      pushNotif('success', `Request ${status}`, `Change request has been successfully marked as ${status.toLowerCase()}.`, null);
-      await loadLockouts();
-    } else {
-      await showAlert("Error: " + (d.message || "Unknown error"), "Action Error", "error");
-    }
-  } catch (err) {
-    console.error('Failed to update request:', err);
-    await showAlert('Network error while processing request.', 'Connection Error', 'error');
   }
 }
 
@@ -4437,49 +3516,6 @@ async function resolveHelpReport(id) {
   } catch (err) {
     console.error('Failed to update report:', err);
     await showAlert('Network error while processing request.', 'Connection Error', 'error');
-  }
-}
-
-async function resetLockout(type, target) {
-  let confirmMsg = `Are you sure you want to unlock this account?`;
-  let displayTarget = target;
-  if (type === 'both') {
-    const parts = target.split('|');
-    const u = parts[0];
-    const ip = parts[1];
-    if (u && ip) {
-      confirmMsg = `Unlock user "${u}" and IP "${ip}"?`;
-      displayTarget = `User "${u}" and IP "${ip}"`;
-    } else if (u) {
-      confirmMsg = `Unlock user "${u}"?`;
-      displayTarget = `User "${u}"`;
-    } else if (ip) {
-      confirmMsg = `Unlock IP "${ip}"?`;
-      displayTarget = `IP "${ip}"`;
-    }
-  } else {
-    confirmMsg = `Are you sure you want to unlock ${type === 'ip' ? 'IP' : 'user'} "${target}"?`;
-    displayTarget = `${type === 'ip' ? 'IP' : 'User'} "${target}"`;
-  }
-  const confirmed = await showConfirm(confirmMsg, "Reset Lockout");
-  if (!confirmed) return;
-  
-  try {
-    const res = await fetch('api/admin_lockouts.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type, target })
-    });
-    const data = await res.json();
-    if (data.success) {
-      await showAlert(`${displayTarget} has been successfully unlocked.`, "Success", "success");
-      await loadLockouts();
-    } else {
-      await showAlert(data.message || 'Failed to reset lockout.', 'Error', 'error');
-    }
-  } catch (err) {
-    console.error('Failed to reset lockout:', err);
-    await showAlert('Connection error.', 'Error', 'error');
   }
 }
 
@@ -4551,8 +3587,8 @@ function makeElementDraggable(elmnt, dragHandle) {
 
 initDraggableModals();
 
-// Force log out on fresh page refresh so user must log back in
-doLogout();
+// Initialize authenticated Interval session via Claflin Portal SSO
+checkSession();
 
 </script>
 </body>
