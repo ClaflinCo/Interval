@@ -1,5 +1,33 @@
-# Block browser access to sensitive files
-<FilesMatch "^\.env|config\.sample\.php|mock_server\.py|xlsx_server\.py$">
-    Order allow,deny
-    Deny from all
+DirectoryIndex index.php index.html
+Options -Indexes
+
+# Block direct access to dotfiles, env files, dev scripts, SQL dumps, and sample configs
+<FilesMatch "(^\.|^\.env|config\.sample\.php$|mock_server\.py$|xlsx_server\.py$|\.sql$)">
+    Require all denied
 </FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct web access to shared/ and dotfiles
+    RewriteRule ^shared(/|$) - [F,L]
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # Enforce HTTPS (honoring reverse proxy / Hostinger X-Forwarded-Proto)
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+<IfModule mod_php.c>
+    php_flag session.use_strict_mode 1
+</IfModule>
+<IfModule lsapi_module>
+    php_flag session.use_strict_mode 1
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

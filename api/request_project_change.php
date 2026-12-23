@@ -36,18 +36,34 @@ if (empty($project) || empty($requestType) || empty($details)) {
     exit;
 }
 
-// Get all Admin users
-$adminRes = $conn->query("SELECT username FROM users WHERE role = 'Admin'");
-if (!$adminRes) {
-    error_log("Failed to fetch administrators in request_project_change.php: " . $conn->error);
+// Get all Interval Admin users from Portal SSO DB
+$pdb = portal_db();
+$appKey = sso_app_key();
+$adminStmt = $pdb->prepare(
+    "SELECT u.username
+     FROM users u
+     INNER JOIN user_app_access uaa ON uaa.user_id = u.id
+     WHERE u.active = 1
+       AND uaa.app_key = ?
+       AND uaa.can_view = 1
+       AND uaa.role = 'Admin'"
+);
+if (!$adminStmt) {
+    error_log("Failed to prepare Portal admin query in request_project_change.php: " . $pdb->error);
     echo json_encode(["success" => false, "message" => "An internal database error occurred."]);
     exit;
 }
+$adminStmt->bind_param("s", $appKey);
+$adminStmt->execute();
+$adminRes = $adminStmt->get_result();
 
 $admins = [];
-while ($row = $adminRes->fetch_assoc()) {
-    $admins[] = $row['username'];
+if ($adminRes) {
+    while ($row = $adminRes->fetch_assoc()) {
+        $admins[] = $row['username'];
+    }
 }
+$adminStmt->close();
 
 if (empty($admins)) {
     echo json_encode(["success" => false, "message" => "No administrators found in the system."]);
