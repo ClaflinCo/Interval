@@ -116,19 +116,6 @@ $conn->query("
 ");
 log_sync("Checked notifications table existence.<br>");
 
-// 2c. Ensure login_attempts table structure for login throttling
-$conn->query("
-    CREATE TABLE IF NOT EXISTS login_attempts (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        ip_address VARCHAR(45) NOT NULL,
-        username VARCHAR(100) NOT NULL,
-        attempt_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        KEY idx_ip_time (ip_address, attempt_time),
-        KEY idx_user_time (username, attempt_time)
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-");
-log_sync("Checked login_attempts table existence.<br>");
-
 // 2d. Ensure project_change_requests table structure and constraints
 $conn->query("
     CREATE TABLE IF NOT EXISTS project_change_requests (
@@ -158,20 +145,6 @@ $conn->query("
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 ");
 log_sync("Checked admin_reports table existence.<br>");
-
-// 2f. Ensure account_requests table structure and constraints
-$conn->query("
-    CREATE TABLE IF NOT EXISTS account_requests (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        email VARCHAR(255) NOT NULL,
-        username VARCHAR(100) NOT NULL,
-        password_hash VARCHAR(255) NOT NULL,
-        ip_address VARCHAR(45) NOT NULL,
-        status VARCHAR(20) NOT NULL DEFAULT 'Pending',
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-");
-log_sync("Checked account_requests table existence.<br>");
 
 // 2g. Ensure services table structure and constraints
 $conn->query("
@@ -208,18 +181,6 @@ if ($chk && $row = $chk->fetch_assoc()) {
         }
     }
 }
-
-// Drop the unique constraint on username in account_requests if it exists.
-// Usernames only need to be unique in the active users table — historical
-// account_request records (Approved/Rejected) should not block re-registration.
-$idxCheck = $conn->query("SHOW INDEX FROM account_requests WHERE Key_name = 'username'");
-if ($idxCheck && $idxCheck->num_rows > 0) {
-    $conn->query("ALTER TABLE account_requests DROP INDEX username");
-    log_sync("Dropped unique index on account_requests.username to allow re-registration of previously used usernames.<br>");
-} else {
-    log_sync("No unique index on account_requests.username (correct).<br>");
-}
-
 
 // Ensure month column is VARCHAR(20)
 $r = $conn->query("SHOW COLUMNS FROM project_allotments LIKE 'month'");
@@ -280,7 +241,7 @@ if ($r && $r->num_rows == 0) {
     log_sync("UNIQUE index uniq_month_project already exists.<br>");
 }
 
-// 3. Ensure users table columns exist
+// 3. Helper to add missing columns on Interval app tables
 function addColumn($conn, $table, $column, $type) {
     $check = $conn->query("SHOW COLUMNS FROM `$table` LIKE '$column'");
     if ($check && $check->num_rows == 0) {
@@ -294,10 +255,6 @@ function addColumn($conn, $table, $column, $type) {
         }
     }
 }
-
-addColumn($conn, 'users', 'role', "VARCHAR(20) DEFAULT 'Viewer'");
-addColumn($conn, 'users', 'display_name', "VARCHAR(100)");
-addColumn($conn, 'users', 'email', "VARCHAR(255) DEFAULT NULL");
 
 // Add columns to project_allotments table
 addColumn($conn, 'project_allotments', 'assigned', "TEXT DEFAULT NULL");
