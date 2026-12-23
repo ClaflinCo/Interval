@@ -9,9 +9,13 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Block direct web access to shared/ and dotfiles
+    # Block direct web access to shared/, internal PHP helpers, and dotfiles
     RewriteRule ^shared(/|$) - [F,L]
+    RewriteRule ^api/(config|notify_n8n)\.php$ - [F,L]
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+    # Redirect legacy /index.html bookmarks to / (index.php)
+    RewriteRule ^index\.html$ / [R=301,L]
 
     # Enforce HTTPS (honoring reverse proxy / Hostinger X-Forwarded-Proto)
     RewriteCond %{HTTPS} !=on

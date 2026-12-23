@@ -33,7 +33,11 @@ if ($result['status'] === 'no_access') {
     exit;
 }
 
-$returnUrl = $_SERVER['HTTP_REFERER'] ?? (sso_is_https() ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/';
+$selfOrigin = (sso_is_https() ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+$referer = $_SERVER['HTTP_REFERER'] ?? '';
+$returnUrl = (strpos($referer, $selfOrigin . '/') === 0 || $referer === $selfOrigin)
+    ? $referer
+    : $selfOrigin . '/';
 echo json_encode([
     "success" => false,
     "redirect" => sso_login_redirect_url($returnUrl),

@@ -4,10 +4,6 @@
 
 header("Content-Type: text/plain");
 
-// Enable error reporting
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
 // Locate configuration files
 $configPath = 'api/config.php';
 if (!file_exists($configPath)) {
